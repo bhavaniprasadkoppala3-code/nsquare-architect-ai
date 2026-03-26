@@ -11,6 +11,8 @@ const navLinks = [
   { label: 'AI Redesign', path: '/ai-redesign' },
   { label: 'AI 3D Model', path: '/ai-3d-model' },
   { label: 'AI Style', path: '/ai-style-generator' },
+  { label: 'AR Experience', path: '/ai-ar-experience' },
+  { label: 'VR Walkthrough', path: '/ai-vr-experience' },
   { label: 'Consultation', path: '/consultation' },
   { label: 'About', path: '/about' },
   { label: 'Contact', path: '/contact' },
