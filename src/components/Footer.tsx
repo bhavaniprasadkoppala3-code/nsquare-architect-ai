@@ -12,6 +12,8 @@ const footerLinks = {
     { label: 'AI Room Redesign', path: '/ai-redesign' },
     { label: 'AI 3D Model', path: '/ai-3d-model' },
     { label: 'AI Style Generator', path: '/ai-style-generator' },
+    { label: 'AR Experience', path: '/ai-ar-experience' },
+    { label: 'VR Walkthrough', path: '/ai-vr-experience' },
     { label: 'Vendor Quotes', path: '/vendor-quotes' },
   ],
 };

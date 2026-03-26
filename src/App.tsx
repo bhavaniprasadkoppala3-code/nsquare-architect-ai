@@ -14,6 +14,8 @@ const Index = lazy(() => import("./pages/Index"));
 const AIRedesign = lazy(() => import("./pages/AIRedesign"));
 const AI3DModel = lazy(() => import("./pages/AI3DModel"));
 const AIStyleGenerator = lazy(() => import("./pages/AIStyleGenerator"));
+const AIARExperience = lazy(() => import("./pages/AIARExperience"));
+const AIVRExperience = lazy(() => import("./pages/AIVRExperience"));
 const Consultation = lazy(() => import("./pages/Consultation"));
 const VendorQuotes = lazy(() => import("./pages/VendorQuotes"));
 const Portfolio = lazy(() => import("./pages/Portfolio"));
@@ -51,6 +53,8 @@ function AnimatedRoutes() {
             <Route path="/ai-redesign" element={<AIRedesign />} />
             <Route path="/ai-3d-model" element={<AI3DModel />} />
             <Route path="/ai-style-generator" element={<AIStyleGenerator />} />
+            <Route path="/ai-ar-experience" element={<AIARExperience />} />
+            <Route path="/ai-vr-experience" element={<AIVRExperience />} />
             <Route path="/consultation" element={<Consultation />} />
             <Route path="/vendor-quotes" element={<VendorQuotes />} />
             <Route path="/portfolio" element={<Portfolio />} />

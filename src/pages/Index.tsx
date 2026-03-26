@@ -32,6 +32,8 @@ const aiTools = [
   { title: 'AI Room Redesign', desc: 'Upload a photo, choose a style, and watch AI transform your space.', path: '/ai-redesign' },
   { title: 'AI 3D Model', desc: 'Turn floor plans into stunning 3D models instantly.', path: '/ai-3d-model' },
   { title: 'AI Style Generator', desc: 'Describe your dream room and let AI design it for you.', path: '/ai-style-generator' },
+  { title: 'AR Experience', desc: 'Visualize furniture in your real space with augmented reality.', path: '/ai-ar-experience' },
+  { title: 'VR Walkthrough', desc: 'Step inside your future space with immersive VR tours.', path: '/ai-vr-experience' },
   { title: 'Vendor Quotes', desc: 'Get competitive quotes from our curated vendor network.', path: '/vendor-quotes' },
 ];
 
