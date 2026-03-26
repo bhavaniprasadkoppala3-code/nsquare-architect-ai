@@ -6,6 +6,7 @@ import SectionHeader from '@/components/SectionHeader';
 import AIBadge from '@/components/AIBadge';
 import { useAppStore } from '@/store/useAppStore';
 import { Link } from 'react-router-dom';
+import heroImg from '@/assets/hero-ai-redesign.jpg';
 
 const roomTypes = ['Living Room', 'Bedroom', 'Kitchen', 'Bathroom', 'Office', 'Dining Room'];
 const designStyles = [
@@ -58,10 +59,19 @@ export default function AIRedesignPage() {
   };
 
   return (
-    <main className="pt-24 pb-16">
-      <div className="container mx-auto px-4 max-w-4xl">
-        <div className="text-center mb-4"><AIBadge /></div>
-        <SectionHeader eyebrow="AI Studio" title="AI Room Redesign" subtitle="Upload a room photo, choose your style, and let AI transform your space." />
+    <main>
+      {/* Hero */}
+      <section className="relative h-[50vh] min-h-[400px] flex items-end overflow-hidden">
+        <img src={heroImg} alt="AI Room Redesign — before and after" className="absolute inset-0 w-full h-full object-cover" width={1920} height={1080} />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
+        <div className="relative z-10 container mx-auto px-4 pb-12 max-w-4xl text-center">
+          <AIBadge />
+          <h1 className="mt-4 text-4xl md:text-6xl font-display font-semibold text-foreground">AI Room Redesign</h1>
+          <p className="mt-3 text-muted-foreground font-body max-w-xl mx-auto">Upload a room photo, choose your style, and let AI transform your space.</p>
+        </div>
+      </section>
+
+      <div className="container mx-auto px-4 max-w-4xl py-16">
 
         {/* Processing Overlay */}
         <AnimatePresence>
