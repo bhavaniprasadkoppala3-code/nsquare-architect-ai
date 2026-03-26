@@ -1,0 +1,203 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Upload, Download, Share2, Sparkles, Box } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import SectionHeader from '@/components/SectionHeader';
+import AIBadge from '@/components/AIBadge';
+import { Link } from 'react-router-dom';
+
+const buildingTypes = ['Residential', 'Commercial', 'Villa', 'Apartment'];
+const styleOptions = ['Modern', 'Colonial', 'Contemporary', 'Minimalist', 'Mediterranean'];
+const exteriorOptions = ['Concrete', 'Glass', 'Brick', 'Stone', 'Wood Cladding'];
+const furnishingLevels = ['Basic Shell', 'Furnished', 'Fully Styled'];
+
+export default function AI3DModelPage() {
+  const [uploaded, setUploaded] = useState(false);
+  const [buildingType, setBuildingType] = useState('Residential');
+  const [floors, setFloors] = useState(2);
+  const [style, setStyle] = useState('Modern');
+  const [exterior, setExterior] = useState('Concrete');
+  const [landscaping, setLandscaping] = useState(true);
+  const [furnishing, setFurnishing] = useState('Furnished');
+  const [showResult, setShowResult] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [processingStep, setProcessingStep] = useState('');
+  const [progress, setProgress] = useState(0);
+
+  const handleGenerate = async () => {
+    setIsProcessing(true);
+    const steps = ['Analyzing floor plan...', 'Generating 3D geometry...', 'Applying materials & textures...', 'Rendering final model...'];
+    for (let i = 0; i < steps.length; i++) {
+      setProcessingStep(steps[i]);
+      setProgress(((i + 1) / steps.length) * 100);
+      await new Promise(r => setTimeout(r, 1000));
+    }
+    setIsProcessing(false);
+    setShowResult(true);
+  };
+
+  return (
+    <main className="pt-24 pb-16">
+      <div className="container mx-auto px-4 max-w-4xl">
+        <div className="text-center mb-4"><AIBadge /></div>
+        <SectionHeader eyebrow="3D Studio" title="3D Model Generator" subtitle="From blueprint to reality — upload your floor plan and generate a 3D model." />
+
+        <AnimatePresence>
+          {isProcessing && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-background/95 backdrop-blur-md flex items-center justify-center">
+              <div className="text-center space-y-6">
+                <div className="w-20 h-20 mx-auto relative">
+                  <Box size={40} className="text-primary absolute inset-0 m-auto animate-rotate-slow" style={{ transformStyle: 'preserve-3d' }} />
+                </div>
+                <p className="text-xl font-display text-foreground">{processingStep}</p>
+                <div className="w-64 h-1 bg-border rounded-full overflow-hidden mx-auto">
+                  <motion.div className="h-full bg-primary" animate={{ width: `${progress}%` }} transition={{ duration: 0.5 }} />
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {!showResult ? (
+          <div className="space-y-8">
+            {/* Upload */}
+            <div className="bg-card border border-border rounded-lg p-8">
+              <h3 className="font-display text-xl font-semibold text-foreground mb-4">Upload Floor Plan</h3>
+              {!uploaded ? (
+                <label className="block border-2 border-dashed border-border rounded-lg p-12 text-center cursor-pointer hover:border-primary/50 transition-colors">
+                  <Upload size={40} className="mx-auto text-muted-foreground mb-4" />
+                  <p className="text-muted-foreground font-body">Upload your floor plan</p>
+                  <p className="text-xs text-muted-foreground mt-1">JPG, PNG, or PDF — max 20MB</p>
+                  <input type="file" accept="image/*,.pdf" className="hidden" onChange={() => setUploaded(true)} />
+                </label>
+              ) : (
+                <div className="flex items-center gap-3 p-4 bg-surface rounded-lg border border-primary/20">
+                  <div className="w-10 h-10 bg-primary/10 rounded flex items-center justify-center"><Upload size={18} className="text-primary" /></div>
+                  <div>
+                    <p className="text-sm text-foreground font-body">floor-plan.jpg</p>
+                    <p className="text-xs text-muted-foreground">2.4 MB</p>
+                  </div>
+                  <span className="ml-auto text-xs text-primary font-body">Uploaded ✓</span>
+                </div>
+              )}
+            </div>
+
+            {/* Configuration */}
+            <div className="bg-card border border-border rounded-lg p-8 space-y-6">
+              <h3 className="font-display text-xl font-semibold text-foreground">Configuration</h3>
+              
+              <div>
+                <label className="text-sm text-muted-foreground font-body mb-2 block">Building Type</label>
+                <div className="flex flex-wrap gap-2">
+                  {buildingTypes.map(t => (
+                    <button key={t} onClick={() => setBuildingType(t)}
+                      className={`px-4 py-2 rounded-lg text-sm font-body border transition-all ${buildingType === t ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/30'}`}>
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-sm text-muted-foreground font-body mb-2 block">Number of Floors: {floors}</label>
+                <input type="range" min="1" max="10" value={floors} onChange={e => setFloors(Number(e.target.value))}
+                  className="w-full h-1 bg-border rounded-full appearance-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:cursor-pointer" />
+                <div className="flex justify-between text-xs text-muted-foreground mt-1"><span>1</span><span>10</span></div>
+              </div>
+
+              <div>
+                <label className="text-sm text-muted-foreground font-body mb-2 block">Style Preference</label>
+                <div className="flex flex-wrap gap-2">
+                  {styleOptions.map(s => (
+                    <button key={s} onClick={() => setStyle(s)}
+                      className={`px-4 py-2 rounded-lg text-sm font-body border transition-all ${style === s ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/30'}`}>
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-sm text-muted-foreground font-body mb-2 block">Exterior Finish</label>
+                <div className="flex flex-wrap gap-2">
+                  {exteriorOptions.map(e => (
+                    <button key={e} onClick={() => setExterior(e)}
+                      className={`px-4 py-2 rounded-lg text-sm font-body border transition-all ${exterior === e ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/30'}`}>
+                      {e}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <label className="text-sm text-muted-foreground font-body">Include Landscaping</label>
+                <button onClick={() => setLandscaping(!landscaping)}
+                  className={`w-12 h-6 rounded-full transition-colors ${landscaping ? 'bg-primary' : 'bg-border'}`}>
+                  <div className={`w-5 h-5 rounded-full bg-background transition-transform ${landscaping ? 'translate-x-6' : 'translate-x-0.5'}`} />
+                </button>
+              </div>
+
+              <div>
+                <label className="text-sm text-muted-foreground font-body mb-2 block">Interior Furnishing</label>
+                <div className="flex flex-wrap gap-2">
+                  {furnishingLevels.map(f => (
+                    <button key={f} onClick={() => setFurnishing(f)}
+                      className={`px-4 py-2 rounded-lg text-sm font-body border transition-all ${furnishing === f ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/30'}`}>
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="text-center">
+              <Button variant="gold" size="lg" className="text-base px-12" onClick={handleGenerate} disabled={!uploaded}>
+                <Box size={18} /> Generate 3D Model
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
+            {/* 3D Viewer Placeholder */}
+            <div className="bg-card border border-border rounded-lg p-8">
+              <h3 className="font-display text-2xl font-semibold text-foreground mb-6">Your 3D Model</h3>
+              <div className="aspect-video bg-surface rounded-lg border border-border flex items-center justify-center relative overflow-hidden">
+                <div className="text-center">
+                  <Box size={80} className="mx-auto text-primary/30 animate-rotate-slow" />
+                  <p className="text-muted-foreground font-body mt-4 text-sm">Interactive 3D Model Viewer</p>
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent pointer-events-none" />
+              </div>
+            </div>
+
+            {/* Stats */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[
+                { label: 'Total Floor Area', value: `${floors * 1200} sq ft` },
+                { label: 'Room Count', value: `${floors * 4 + 2}` },
+                { label: 'Est. Cost Range', value: `₹${(floors * 35).toFixed(0)}L – ₹${(floors * 55).toFixed(0)}L` },
+              ].map(s => (
+                <div key={s.label} className="bg-card border border-border rounded-lg p-6 text-center">
+                  <p className="text-2xl font-display font-bold text-primary">{s.value}</p>
+                  <p className="text-xs text-muted-foreground mt-1 font-body">{s.label}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Actions */}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button variant="gold" size="lg"><Download size={18} /> Download 3D Model (.OBJ)</Button>
+              <Button variant="goldOutline" size="lg"><Download size={18} /> Download Floor Plan PDF</Button>
+              <Button variant="goldOutline" size="lg"><Share2 size={18} /> Share with Team</Button>
+            </div>
+
+            <div className="text-center pt-4">
+              <p className="text-muted-foreground font-body text-sm mb-3">Want the full architectural drawings?</p>
+              <Link to="/consultation"><Button variant="goldOutline">Book Consultation <Sparkles size={14} /></Button></Link>
+            </div>
+          </motion.div>
+        )}
+      </div>
+    </main>
+  );
+}
