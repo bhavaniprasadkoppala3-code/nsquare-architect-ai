@@ -4,6 +4,7 @@ import { X, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SectionHeader from '@/components/SectionHeader';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
+import PageSEO from '@/components/PageSEO';
 import { Link } from 'react-router-dom';
 import project1 from '@/assets/project-1.jpg';
 import project2 from '@/assets/project-2.jpg';

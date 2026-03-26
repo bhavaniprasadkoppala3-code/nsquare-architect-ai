@@ -2,6 +2,7 @@ import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SectionHeader from '@/components/SectionHeader';
 import { useToast } from '@/hooks/use-toast';
+import PageSEO from '@/components/PageSEO';
 
 export default function ContactPage() {
   const { toast } = useToast();

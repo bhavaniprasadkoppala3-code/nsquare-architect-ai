@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Award, Users, Leaf, Brain, Shield, Heart } from 'lucide-react';
 import SectionHeader from '@/components/SectionHeader';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
+import PageSEO from '@/components/PageSEO';
 
 const timeline = [
   { year: '2009', title: 'Founded in Hyderabad', desc: 'Started as a boutique architecture practice with a vision to blend design with technology.' },
