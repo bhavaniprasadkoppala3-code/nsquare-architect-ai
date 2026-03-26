@@ -42,6 +42,7 @@ function ScrollRevealDiv({ children, className, delay = 0 }: { children: React.R
 export default function AboutPage() {
   return (
     <main className="pt-24 pb-16">
+      <PageSEO title="About Nsquare | Architecture & Interior Design Studio Hyderabad" description="Learn about Nsquare — a Hyderabad-based architecture and interior design studio blending 15+ years of expertise with AI-powered visual design innovation." />
       {/* Mission Hero */}
       <section className="py-20 md:py-32 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/5" />

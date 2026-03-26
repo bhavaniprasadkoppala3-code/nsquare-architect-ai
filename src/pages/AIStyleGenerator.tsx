@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Save, Calendar, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SectionHeader from '@/components/SectionHeader';
+import PageSEO from '@/components/PageSEO';
 import AIBadge from '@/components/AIBadge';
 import { Link } from 'react-router-dom';
 import heroImg from '@/assets/hero-ai-style.jpg';
@@ -48,6 +49,7 @@ export default function AIStyleGeneratorPage() {
 
   return (
     <main>
+      <PageSEO title="AI Style Generator | Describe Your Dream Room | Nsquare" description="Describe your dream room and watch AI design it for you. Nsquare's AI style generator creates custom interior designs from text prompts." />
       {/* Hero */}
       <section className="relative h-[50vh] min-h-[400px] flex items-end overflow-hidden">
         <img src={heroImg} alt="Interior design mood board with marble and gold" className="absolute inset-0 w-full h-full object-cover" width={1920} height={1080} />

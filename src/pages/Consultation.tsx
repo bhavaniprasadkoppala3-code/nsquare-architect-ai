@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Phone, Mail, Calendar, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SectionHeader from '@/components/SectionHeader';
+import PageSEO from '@/components/PageSEO';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { useToast } from '@/hooks/use-toast';
 
@@ -45,6 +46,7 @@ export default function ConsultationPage() {
 
   return (
     <main className="pt-24 pb-16">
+      <PageSEO title="Book a Consultation | Nsquare Architecture & Interiors" description="Schedule a free consultation with Nsquare's architecture and interior design experts. Discuss your vision and get a personalized design plan." />
       {/* Hero */}
       <section className="py-20 md:py-32 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/5" />

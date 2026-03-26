@@ -53,6 +53,7 @@ export default function PortfolioPage() {
 
   return (
     <main className="pt-24 pb-16">
+      <PageSEO title="Portfolio | Nsquare Architecture & Interior Design Projects" description="Explore Nsquare's portfolio of luxury residential, commercial, and hospitality architecture and interior design projects across Hyderabad and India." />
       <div className="container mx-auto px-4">
         <SectionHeader eyebrow="Our Work" title="Portfolio" subtitle="A curated collection of our finest architectural and interior design projects." />
 

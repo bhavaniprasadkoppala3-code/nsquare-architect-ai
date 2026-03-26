@@ -14,6 +14,7 @@ export default function ContactPage() {
 
   return (
     <main className="pt-24 pb-16">
+      <PageSEO title="Contact Nsquare | Architecture & Interior Design Enquiries" description="Get in touch with Nsquare Architecture & Interiors in Hyderabad. Book a consultation, request a quote, or discuss your dream space with our expert team." />
       <div className="container mx-auto px-4">
         <SectionHeader eyebrow="Get in Touch" title="Contact Us" subtitle="Have a project in mind? We'd love to hear from you." />
 

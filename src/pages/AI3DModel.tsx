@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Upload, Download, Share2, Sparkles, Box } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SectionHeader from '@/components/SectionHeader';
+import PageSEO from '@/components/PageSEO';
 import AIBadge from '@/components/AIBadge';
 import { Link } from 'react-router-dom';
 import heroImg from '@/assets/hero-ai-3d.jpg';
@@ -39,6 +40,7 @@ export default function AI3DModelPage() {
 
   return (
     <main>
+      <PageSEO title="AI 3D Model Generator | Nsquare Architecture Visualization" description="Turn floor plans into stunning 3D architectural models instantly with Nsquare's AI-powered 3D visualization tool. Free to try." />
       {/* Hero */}
       <section className="relative h-[50vh] min-h-[400px] flex items-end overflow-hidden">
         <img src={heroImg} alt="3D architectural wireframe model" className="absolute inset-0 w-full h-full object-cover" width={1920} height={1080} />
