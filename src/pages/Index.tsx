@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import SectionHeader from '@/components/SectionHeader';
 import AIBadge from '@/components/AIBadge';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
+import PageSEO from '@/components/PageSEO';
 import heroImg from '@/assets/hero-home.jpg';
 import project1 from '@/assets/project-1.jpg';
 import project2 from '@/assets/project-2.jpg';
@@ -83,6 +84,7 @@ export default function HomePage() {
 
   return (
     <main>
+      <PageSEO title="Nsquare Architecture & Interior Design Studio | AI Visual Design Hyderabad" description="Nsquare is a premium architecture and interior design studio in Hyderabad offering AI-powered visual design, 3D visualization, AR/VR walkthroughs, and luxury interiors." />
       {/* HERO */}
       <section ref={heroRef} className="relative h-screen overflow-hidden flex items-center justify-center">
         <motion.div style={{ y: heroY }} className="absolute inset-0">

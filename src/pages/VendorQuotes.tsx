@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Upload, Star, Check, Bot, ArrowUpDown, Filter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SectionHeader from '@/components/SectionHeader';
+import PageSEO from '@/components/PageSEO';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { useToast } from '@/hooks/use-toast';
 import AIBadge from '@/components/AIBadge';
@@ -44,6 +45,7 @@ export default function VendorQuotesPage() {
 
   return (
     <main className="pt-24 pb-16">
+      <PageSEO title="Get Vendor Quotes | Interior Design Materials & Services | Nsquare" description="Get competitive quotes from Nsquare's curated vendor network for interior materials, furniture, and construction services in Hyderabad." />
       <div className="container mx-auto px-4 max-w-4xl">
         <SectionHeader eyebrow="Vendor Network" title="Request Quotes from Verified Vendors" subtitle="Submit your project requirements and receive competitive quotes from our curated vendor network." />
 

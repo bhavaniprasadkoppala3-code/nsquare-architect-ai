@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Upload, Download, Sparkles, Play, Pause, Volume2, Maximize, RotateCcw, Eye, Compass, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import AIBadge from '@/components/AIBadge';
+import PageSEO from '@/components/PageSEO';
 import { Link } from 'react-router-dom';
 import heroImg from '@/assets/hero-ai-vr.jpg';
 
@@ -56,6 +57,7 @@ export default function AIVRExperiencePage() {
 
   return (
     <main>
+      <PageSEO title="VR Interior Walkthrough | Immersive Design Tours | Nsquare" description="Step inside your future space with Nsquare's immersive VR walkthrough. Experience day/night lighting, spatial audio, and room-to-room navigation." />
       {/* Hero */}
       <section className="relative h-[50vh] min-h-[400px] flex items-end overflow-hidden">
         <img src={heroImg} alt="VR architectural walkthrough" className="absolute inset-0 w-full h-full object-cover" width={1920} height={1080} />

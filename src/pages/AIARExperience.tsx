@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Upload, Smartphone, ScanLine, Move3D, RotateCcw, Download, Sparkles, Camera, Layers, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import AIBadge from '@/components/AIBadge';
+import PageSEO from '@/components/PageSEO';
 import { Link } from 'react-router-dom';
 import heroImg from '@/assets/hero-ai-ar.jpg';
 
@@ -51,6 +52,7 @@ export default function AIARExperiencePage() {
 
   return (
     <main>
+      <PageSEO title="AR Interior Visualizer | Place Furniture in Your Space | Nsquare" description="Use augmented reality to visualize furniture and decor in your real space. Nsquare's AR tool lets you try before you buy with realistic 3D placement." />
       {/* Hero */}
       <section className="relative h-[50vh] min-h-[400px] flex items-end overflow-hidden">
         <img src={heroImg} alt="AR interior visualization" className="absolute inset-0 w-full h-full object-cover" width={1920} height={1080} />

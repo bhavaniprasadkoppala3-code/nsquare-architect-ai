@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Upload, Check, Sparkles, Download, ArrowRight, X, Layers, Lightbulb, Sofa, Palette } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import AIBadge from '@/components/AIBadge';
+import PageSEO from '@/components/PageSEO';
 import { Link } from 'react-router-dom';
 import heroImg from '@/assets/hero-ai-redesign.jpg';
 
@@ -124,6 +125,7 @@ export default function AIRedesignPage() {
 
   return (
     <main>
+      <PageSEO title="AI Room Redesign Tool | Nsquare Interior Design Studio" description="Upload a photo and let AI transform your room instantly. Choose styles, materials, and lighting to visualize your dream interior with Nsquare's AI redesign tool." />
       {/* Hero */}
       <section className="relative h-[55vh] min-h-[440px] flex items-end overflow-hidden">
         <img src={heroImg} alt="AI-powered room transformation — walnut cabinetry, ambient lighting, modern workspace" className="absolute inset-0 w-full h-full object-cover" width={1920} height={1080} />
