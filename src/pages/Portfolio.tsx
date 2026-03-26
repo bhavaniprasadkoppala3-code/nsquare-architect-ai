@@ -11,6 +11,12 @@ import project3 from '@/assets/project-3.jpg';
 import project4 from '@/assets/project-4.jpg';
 import project5 from '@/assets/project-5.jpg';
 import project6 from '@/assets/project-6.jpg';
+import project7 from '@/assets/project-7.jpg';
+import project8 from '@/assets/project-8.jpg';
+import project9 from '@/assets/project-9.jpg';
+import project10 from '@/assets/project-10.jpg';
+import project11 from '@/assets/project-11.jpg';
+import project12 from '@/assets/project-12.jpg';
 
 const categories = ['All', 'Residential', 'Commercial', 'Hospitality', 'Renovation', 'Landscape'];
 
@@ -21,12 +27,12 @@ const projects = [
   { img: project4, name: 'Zen Master Suite', location: 'Gachibowli, Hyderabad', category: 'Residential', year: '2024', desc: 'A serene bedroom suite with minimalist design, natural materials, and abundant natural light.', scope: 'Interior Design', aiTools: 'AI Style Generator' },
   { img: project5, name: 'TechHub Co-Working', location: 'Madhapur, Hyderabad', category: 'Commercial', year: '2023', desc: 'A vibrant co-working space with biophilic design elements, flexible workstations, and wellness zones.', scope: 'Architecture + Interiors', aiTools: 'AI Room Redesign, AI 3D Model' },
   { img: project6, name: 'Marble Spa Retreat', location: 'Necklace Road, Hyderabad', category: 'Hospitality', year: '2024', desc: 'A luxury spa bathroom with dark marble, brass fixtures, and ambient mood lighting.', scope: 'Interior Design', aiTools: 'AI Room Redesign' },
-  { img: project1, name: 'Lakeside Residence', location: 'Kukatpally, Hyderabad', category: 'Residential', year: '2023', desc: 'Modern lakeside home with panoramic views and sustainable design.', scope: 'Architecture', aiTools: 'AI 3D Model' },
-  { img: project3, name: 'Skyline Tower Lobby', location: 'Financial District, Hyderabad', category: 'Commercial', year: '2023', desc: 'A corporate lobby with dramatic proportions and curated art installations.', scope: 'Architecture + Interiors', aiTools: 'AI 3D Model' },
-  { img: project5, name: 'Garden Office Complex', location: 'Kondapur, Hyderabad', category: 'Commercial', year: '2024', desc: 'An office complex integrated with landscaped gardens and courtyards.', scope: 'Architecture + Landscape', aiTools: 'AI 3D Model' },
-  { img: project2, name: 'Heritage Home Renovation', location: 'Secunderabad', category: 'Renovation', year: '2024', desc: 'Sensitive renovation of a heritage property, blending traditional elements with modern comfort.', scope: 'Architecture + Interiors', aiTools: 'AI Room Redesign' },
-  { img: project4, name: 'Rooftop Terrace Garden', location: 'Begumpet, Hyderabad', category: 'Landscape', year: '2023', desc: 'A lush rooftop garden with seating areas, water features, and vertical planting.', scope: 'Landscape Design', aiTools: 'AI 3D Model' },
-  { img: project6, name: 'Boutique Hotel Suites', location: 'Old City, Hyderabad', category: 'Hospitality', year: '2024', desc: 'Luxury boutique hotel suites with locally inspired design and contemporary luxury.', scope: 'Interior Design', aiTools: 'AI Style Generator' },
+  { img: project7, name: 'Skyline Penthouse', location: 'Financial District, Hyderabad', category: 'Residential', year: '2024', desc: 'A luxury penthouse with panoramic city views, bespoke fireplace, and curated art collection.', scope: 'Architecture + Interiors', aiTools: 'AI 3D Model, AI Style Generator' },
+  { img: project8, name: 'Crimson Dining Hall', location: 'Jubilee Hills, Hyderabad', category: 'Hospitality', year: '2023', desc: 'An intimate fine-dining restaurant with exposed brick, velvet seating, and dramatic pendant lighting.', scope: 'Interior Design', aiTools: 'AI Room Redesign' },
+  { img: project9, name: 'Floating Staircase Residence', location: 'Banjara Hills, Hyderabad', category: 'Residential', year: '2024', desc: 'A sculptural floating staircase with glass railings, bathed in natural light — the centerpiece of a modern home.', scope: 'Architecture', aiTools: 'AI 3D Model' },
+  { img: project10, name: 'Tropical Pool Garden', location: 'Madhapur, Hyderabad', category: 'Landscape', year: '2023', desc: 'A resort-style garden with infinity pool, palm groves, and outdoor living spaces at golden hour.', scope: 'Landscape Design', aiTools: 'AI 3D Model' },
+  { img: project11, name: 'Heritage Courtyard Revival', location: 'Secunderabad', category: 'Renovation', year: '2024', desc: 'Sensitive restoration of a colonial-era courtyard, blending heritage arches with warm contemporary interiors.', scope: 'Architecture + Interiors', aiTools: 'AI Room Redesign' },
+  { img: project12, name: 'Nexus Corporate Tower', location: 'HITEC City, Hyderabad', category: 'Commercial', year: '2024', desc: 'A landmark glass-and-steel commercial tower with dramatic night illumination and landscaped plaza.', scope: 'Architecture', aiTools: 'AI 3D Model' },
 ];
 
 function ScrollRevealDiv({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import SectionHeader from '@/components/SectionHeader';
 import AIBadge from '@/components/AIBadge';
 import { Link } from 'react-router-dom';
+import heroImg from '@/assets/hero-ai-3d.jpg';
 
 const buildingTypes = ['Residential', 'Commercial', 'Villa', 'Apartment'];
 const styleOptions = ['Modern', 'Colonial', 'Contemporary', 'Minimalist', 'Mediterranean'];
@@ -37,10 +38,19 @@ export default function AI3DModelPage() {
   };
 
   return (
-    <main className="pt-24 pb-16">
-      <div className="container mx-auto px-4 max-w-4xl">
-        <div className="text-center mb-4"><AIBadge /></div>
-        <SectionHeader eyebrow="3D Studio" title="3D Model Generator" subtitle="From blueprint to reality — upload your floor plan and generate a 3D model." />
+    <main>
+      {/* Hero */}
+      <section className="relative h-[50vh] min-h-[400px] flex items-end overflow-hidden">
+        <img src={heroImg} alt="3D architectural wireframe model" className="absolute inset-0 w-full h-full object-cover" width={1920} height={1080} />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
+        <div className="relative z-10 container mx-auto px-4 pb-12 max-w-4xl text-center">
+          <AIBadge />
+          <h1 className="mt-4 text-4xl md:text-6xl font-display font-semibold text-foreground">3D Model Generator</h1>
+          <p className="mt-3 text-muted-foreground font-body max-w-xl mx-auto">From blueprint to reality — upload your floor plan and generate a 3D model.</p>
+        </div>
+      </section>
+
+      <div className="container mx-auto px-4 max-w-4xl py-16">
 
         <AnimatePresence>
           {isProcessing && (
