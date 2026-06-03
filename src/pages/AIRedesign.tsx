@@ -412,7 +412,11 @@ export default function AIRedesignPage() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="gold" size="lg"><Download size={18} /> Download High-Res Render</Button>
+              <Button variant="gold" size="lg" asChild={!!generatedImage} disabled={!generatedImage}>
+                {generatedImage ? (
+                  <a href={generatedImage} download={`nsquare-redesign-${Date.now()}.png`}><Download size={18} /> Download High-Res Render</a>
+                ) : (<><Download size={18} /> Download High-Res Render</>)}
+              </Button>
               <Link to="/consultation"><Button variant="goldOutline" size="lg"><ArrowRight size={18} /> Book Full Consultation</Button></Link>
               <Button variant="goldOutline" size="lg" onClick={resetAll}>
                 Redesign Another Room
