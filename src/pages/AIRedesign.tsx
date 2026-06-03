@@ -78,6 +78,7 @@ export default function AIRedesignPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingStep, setProcessingStep] = useState('');
   const [progress, setProgress] = useState(0);
+  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
 
   const handleUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -97,6 +98,7 @@ export default function AIRedesignPage() {
 
   const handleGenerate = async () => {
     setIsProcessing(true);
+    setGeneratedImage(null);
     const steps = [
       'Scanning room geometry & layout…',
       'Mapping spatial dimensions…',
@@ -104,13 +106,38 @@ export default function AIRedesignPage() {
       'Selecting materials & finishes…',
       'Rendering photorealistic output…',
     ];
-    for (let i = 0; i < steps.length; i++) {
-      setProcessingStep(steps[i]);
-      setProgress(((i + 1) / steps.length) * 100);
-      await new Promise(r => setTimeout(r, 1000));
+
+    const prompt = `Photorealistic 8K architectural interior render of a ${selectedRoom || 'room'} redesigned in ${selectedStyle || 'Modern Minimalist'} style.${
+      selectedColors.length ? ` Color palette: ${selectedColors.join(', ')}.` : ''
+    }${selectedMaterials.length ? ` Materials & finishes: ${selectedMaterials.join(', ')}.` : ''}${
+      selectedFurniture.length ? ` Furniture: ${selectedFurniture.join(', ')}.` : ''
+    }${selectedLighting.length ? ` Lighting: ${selectedLighting.join(', ')}.` : ''} Cinematic lighting, ultra-detailed, architectural digest quality, wide-angle composition.`;
+
+    // Animate progress while request runs
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < steps.length) {
+        setProcessingStep(steps[i]);
+        setProgress(((i + 1) / steps.length) * 90);
+        i++;
+      }
+    }, 1200);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-design', { body: { prompt } });
+      clearInterval(interval);
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setProgress(100);
+      setGeneratedImage(data.image);
+      setIsProcessing(false);
+      setShowResult(true);
+    } catch (err) {
+      clearInterval(interval);
+      setIsProcessing(false);
+      const msg = err instanceof Error ? err.message : 'Generation failed';
+      toast.error(msg);
     }
-    setIsProcessing(false);
-    setShowResult(true);
   };
 
   const resetAll = () => {
@@ -123,7 +150,10 @@ export default function AIRedesignPage() {
     setSelectedFurniture([]);
     setSelectedLighting([]);
     setSelectedMaterials([]);
+    setGeneratedImage(null);
   };
+
+
 
   return (
     <main>
