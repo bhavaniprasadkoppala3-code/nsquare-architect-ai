@@ -176,12 +176,16 @@ export default function AIStyleGeneratorPage() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
             <div className="bg-card border border-border rounded-lg p-8">
               <h3 className="font-display text-2xl font-semibold text-foreground mb-6">Your AI-Generated Design</h3>
-              <div className="aspect-video rounded-lg bg-gradient-to-br from-surface to-card border border-primary/20 flex items-center justify-center mb-6">
-                <div className="text-center">
-                  <Sparkles size={48} className="mx-auto text-primary/40 mb-3" />
-                  <p className="text-muted-foreground font-body text-sm">AI-Generated Room Render</p>
-                  <p className="text-xs text-muted-foreground">{style} • {selectedMoods.join(', ')}</p>
-                </div>
+              <div className="aspect-video rounded-lg bg-gradient-to-br from-surface to-card border border-primary/20 flex items-center justify-center mb-6 overflow-hidden">
+                {generatedImage ? (
+                  <img src={generatedImage} alt="AI-generated interior design" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="text-center">
+                    <Sparkles size={48} className="mx-auto text-primary/40 mb-3" />
+                    <p className="text-muted-foreground font-body text-sm">AI-Generated Room Render</p>
+                    <p className="text-xs text-muted-foreground">{style} • {selectedMoods.join(', ')}</p>
+                  </div>
+                )}
               </div>
 
               {/* Color Palette */}
