@@ -231,7 +231,11 @@ export default function AIStyleGeneratorPage() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="gold" size="lg"><Save size={18} /> Save Design</Button>
+              <Button variant="gold" size="lg" asChild={!!generatedImage} disabled={!generatedImage}>
+                {generatedImage ? (
+                  <a href={generatedImage} download={`nsquare-style-${Date.now()}.png`}><Save size={18} /> Download Design</a>
+                ) : (<><Save size={18} /> Save Design</>)}
+              </Button>
               <Link to="/vendor-quotes"><Button variant="goldOutline" size="lg">Request Quote for This Design</Button></Link>
               <Link to="/consultation"><Button variant="goldOutline" size="lg"><Calendar size={18} /> Book Consultation</Button></Link>
             </div>
