@@ -6,6 +6,8 @@ import SectionHeader from '@/components/SectionHeader';
 import PageSEO from '@/components/PageSEO';
 import AIBadge from '@/components/AIBadge';
 import { Link } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 import heroImg from '@/assets/hero-ai-3d.jpg';
 
 const buildingTypes = ['Residential', 'Commercial', 'Villa', 'Apartment'];
@@ -25,17 +27,37 @@ export default function AI3DModelPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingStep, setProcessingStep] = useState('');
   const [progress, setProgress] = useState(0);
+  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
 
   const handleGenerate = async () => {
     setIsProcessing(true);
+    setGeneratedImage(null);
     const steps = ['Analyzing floor plan...', 'Generating 3D geometry...', 'Applying materials & textures...', 'Rendering final model...'];
-    for (let i = 0; i < steps.length; i++) {
-      setProcessingStep(steps[i]);
-      setProgress(((i + 1) / steps.length) * 100);
-      await new Promise(r => setTimeout(r, 1000));
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < steps.length) {
+        setProcessingStep(steps[i]);
+        setProgress(((i + 1) / steps.length) * 90);
+        i++;
+      }
+    }, 1200);
+
+    const prompt = `Photorealistic 3D architectural exterior render of a ${floors}-floor ${buildingType.toLowerCase()} building in ${style} style. Exterior finish: ${exterior}. ${landscaping ? 'Includes lush landscaping with trees and pathways.' : 'Minimal landscaping.'} ${furnishing === 'Fully Styled' ? 'Fully furnished interior visible through large windows.' : furnishing === 'Furnished' ? 'Furnished interior glimpses.' : 'Shell structure.'} Architectural visualization, cinematic lighting, golden hour, ultra-detailed, 8K quality.`;
+
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-design', { body: { prompt } });
+      clearInterval(interval);
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setProgress(100);
+      setGeneratedImage(data.image);
+      setIsProcessing(false);
+      setShowResult(true);
+    } catch (err) {
+      clearInterval(interval);
+      setIsProcessing(false);
+      toast.error(err instanceof Error ? err.message : 'Generation failed');
     }
-    setIsProcessing(false);
-    setShowResult(true);
   };
 
   return (
@@ -174,10 +196,14 @@ export default function AI3DModelPage() {
             <div className="bg-card border border-border rounded-lg p-8">
               <h3 className="font-display text-2xl font-semibold text-foreground mb-6">Your 3D Model</h3>
               <div className="aspect-video bg-surface rounded-lg border border-border flex items-center justify-center relative overflow-hidden">
-                <div className="text-center">
-                  <Box size={80} className="mx-auto text-primary/30 animate-rotate-slow" />
-                  <p className="text-muted-foreground font-body mt-4 text-sm">Interactive 3D Model Viewer</p>
-                </div>
+                {generatedImage ? (
+                  <img src={generatedImage} alt="AI-generated 3D architectural model" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="text-center">
+                    <Box size={80} className="mx-auto text-primary/30 animate-rotate-slow" />
+                    <p className="text-muted-foreground font-body mt-4 text-sm">Interactive 3D Model Viewer</p>
+                  </div>
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent pointer-events-none" />
               </div>
             </div>
@@ -198,7 +224,11 @@ export default function AI3DModelPage() {
 
             {/* Actions */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="gold" size="lg"><Download size={18} /> Download 3D Model (.OBJ)</Button>
+              <Button variant="gold" size="lg" asChild={!!generatedImage} disabled={!generatedImage}>
+                {generatedImage ? (
+                  <a href={generatedImage} download={`nsquare-3d-${Date.now()}.png`}><Download size={18} /> Download Render</a>
+                ) : (<><Download size={18} /> Download Render</>)}
+              </Button>
               <Button variant="goldOutline" size="lg"><Download size={18} /> Download Floor Plan PDF</Button>
               <Button variant="goldOutline" size="lg"><Share2 size={18} /> Share with Team</Button>
             </div>

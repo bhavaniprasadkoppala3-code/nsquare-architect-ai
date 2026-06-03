@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import AIBadge from '@/components/AIBadge';
 import PageSEO from '@/components/PageSEO';
 import { Link } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 import heroImg from '@/assets/hero-ai-redesign.jpg';
 
 const roomTypes = [
@@ -76,6 +78,7 @@ export default function AIRedesignPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingStep, setProcessingStep] = useState('');
   const [progress, setProgress] = useState(0);
+  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
 
   const handleUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -95,6 +98,7 @@ export default function AIRedesignPage() {
 
   const handleGenerate = async () => {
     setIsProcessing(true);
+    setGeneratedImage(null);
     const steps = [
       'Scanning room geometry & layout…',
       'Mapping spatial dimensions…',
@@ -102,13 +106,38 @@ export default function AIRedesignPage() {
       'Selecting materials & finishes…',
       'Rendering photorealistic output…',
     ];
-    for (let i = 0; i < steps.length; i++) {
-      setProcessingStep(steps[i]);
-      setProgress(((i + 1) / steps.length) * 100);
-      await new Promise(r => setTimeout(r, 1000));
+
+    const prompt = `Photorealistic 8K architectural interior render of a ${selectedRoom || 'room'} redesigned in ${selectedStyle || 'Modern Minimalist'} style.${
+      selectedColors.length ? ` Color palette: ${selectedColors.join(', ')}.` : ''
+    }${selectedMaterials.length ? ` Materials & finishes: ${selectedMaterials.join(', ')}.` : ''}${
+      selectedFurniture.length ? ` Furniture: ${selectedFurniture.join(', ')}.` : ''
+    }${selectedLighting.length ? ` Lighting: ${selectedLighting.join(', ')}.` : ''} Cinematic lighting, ultra-detailed, architectural digest quality, wide-angle composition.`;
+
+    // Animate progress while request runs
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < steps.length) {
+        setProcessingStep(steps[i]);
+        setProgress(((i + 1) / steps.length) * 90);
+        i++;
+      }
+    }, 1200);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-design', { body: { prompt } });
+      clearInterval(interval);
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setProgress(100);
+      setGeneratedImage(data.image);
+      setIsProcessing(false);
+      setShowResult(true);
+    } catch (err) {
+      clearInterval(interval);
+      setIsProcessing(false);
+      const msg = err instanceof Error ? err.message : 'Generation failed';
+      toast.error(msg);
     }
-    setIsProcessing(false);
-    setShowResult(true);
   };
 
   const resetAll = () => {
@@ -121,7 +150,10 @@ export default function AIRedesignPage() {
     setSelectedFurniture([]);
     setSelectedLighting([]);
     setSelectedMaterials([]);
+    setGeneratedImage(null);
   };
+
+
 
   return (
     <main>
@@ -357,7 +389,11 @@ export default function AIRedesignPage() {
                 <div>
                   <p className="text-xs text-primary mb-2 font-body uppercase tracking-wider">AI Redesign — {selectedStyle}</p>
                   <div className="aspect-video rounded-lg overflow-hidden bg-card border border-primary/30">
-                    {uploadedImage && <img src={uploadedImage} alt={`AI redesign in ${selectedStyle} style`} className="w-full h-full object-cover brightness-110 contrast-110 hue-rotate-15" />}
+                    {generatedImage ? (
+                      <img src={generatedImage} alt={`AI redesign in ${selectedStyle} style`} className="w-full h-full object-cover" />
+                    ) : uploadedImage && (
+                      <img src={uploadedImage} alt={`AI redesign in ${selectedStyle} style`} className="w-full h-full object-cover brightness-110 contrast-110 hue-rotate-15" />
+                    )}
                   </div>
                 </div>
               </div>
@@ -376,7 +412,11 @@ export default function AIRedesignPage() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="gold" size="lg"><Download size={18} /> Download High-Res Render</Button>
+              <Button variant="gold" size="lg" asChild={!!generatedImage} disabled={!generatedImage}>
+                {generatedImage ? (
+                  <a href={generatedImage} download={`nsquare-redesign-${Date.now()}.png`}><Download size={18} /> Download High-Res Render</a>
+                ) : (<><Download size={18} /> Download High-Res Render</>)}
+              </Button>
               <Link to="/consultation"><Button variant="goldOutline" size="lg"><ArrowRight size={18} /> Book Full Consultation</Button></Link>
               <Button variant="goldOutline" size="lg" onClick={resetAll}>
                 Redesign Another Room

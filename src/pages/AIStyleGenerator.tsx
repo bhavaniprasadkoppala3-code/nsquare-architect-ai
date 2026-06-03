@@ -6,6 +6,8 @@ import SectionHeader from '@/components/SectionHeader';
 import PageSEO from '@/components/PageSEO';
 import AIBadge from '@/components/AIBadge';
 import { Link } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 import heroImg from '@/assets/hero-ai-style.jpg';
 
 const designStyles = [
@@ -28,6 +30,7 @@ export default function AIStyleGeneratorPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingStep, setProcessingStep] = useState('');
   const [progress, setProgress] = useState(0);
+  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
 
   const toggleChip = (v: string, list: string[], setter: React.Dispatch<React.SetStateAction<string[]>>) => {
     setter(list.includes(v) ? list.filter(x => x !== v) : list.length < 3 ? [...list, v] : list);
@@ -37,14 +40,30 @@ export default function AIStyleGeneratorPage() {
 
   const handleGenerate = async () => {
     setIsProcessing(true);
+    setGeneratedImage(null);
     const steps = ['Understanding your brief...', 'Curating design elements...', 'Generating interior design...'];
-    for (let i = 0; i < steps.length; i++) {
-      setProcessingStep(steps[i]);
-      setProgress(((i + 1) / steps.length) * 100);
-      await new Promise(r => setTimeout(r, 1200));
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < steps.length) { setProcessingStep(steps[i]); setProgress(((i + 1) / steps.length) * 90); i++; }
+    }, 1300);
+
+    const dim = width && length ? `${width}x${length}${height ? `x${height}` : ''} ft` : '';
+    const prompt = `Photorealistic 8K interior design render. ${description || 'A beautifully designed room.'} ${dim ? `Room dimensions: ${dim}.` : ''} Style: ${style || 'Modern Minimalist'}. Mood: ${selectedMoods.join(', ') || 'serene'}. ${selectedReqs.length ? `Requirements: ${selectedReqs.join(', ')}.` : ''} Budget tier: ${budgetLabel}. Cinematic lighting, architectural digest quality, ultra-detailed.`;
+
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-design', { body: { prompt } });
+      clearInterval(interval);
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setProgress(100);
+      setGeneratedImage(data.image);
+      setIsProcessing(false);
+      setShowResult(true);
+    } catch (err) {
+      clearInterval(interval);
+      setIsProcessing(false);
+      toast.error(err instanceof Error ? err.message : 'Generation failed');
     }
-    setIsProcessing(false);
-    setShowResult(true);
   };
 
   return (
@@ -157,12 +176,16 @@ export default function AIStyleGeneratorPage() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
             <div className="bg-card border border-border rounded-lg p-8">
               <h3 className="font-display text-2xl font-semibold text-foreground mb-6">Your AI-Generated Design</h3>
-              <div className="aspect-video rounded-lg bg-gradient-to-br from-surface to-card border border-primary/20 flex items-center justify-center mb-6">
-                <div className="text-center">
-                  <Sparkles size={48} className="mx-auto text-primary/40 mb-3" />
-                  <p className="text-muted-foreground font-body text-sm">AI-Generated Room Render</p>
-                  <p className="text-xs text-muted-foreground">{style} • {selectedMoods.join(', ')}</p>
-                </div>
+              <div className="aspect-video rounded-lg bg-gradient-to-br from-surface to-card border border-primary/20 flex items-center justify-center mb-6 overflow-hidden">
+                {generatedImage ? (
+                  <img src={generatedImage} alt="AI-generated interior design" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="text-center">
+                    <Sparkles size={48} className="mx-auto text-primary/40 mb-3" />
+                    <p className="text-muted-foreground font-body text-sm">AI-Generated Room Render</p>
+                    <p className="text-xs text-muted-foreground">{style} • {selectedMoods.join(', ')}</p>
+                  </div>
+                )}
               </div>
 
               {/* Color Palette */}
@@ -208,7 +231,11 @@ export default function AIStyleGeneratorPage() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="gold" size="lg"><Save size={18} /> Save Design</Button>
+              <Button variant="gold" size="lg" asChild={!!generatedImage} disabled={!generatedImage}>
+                {generatedImage ? (
+                  <a href={generatedImage} download={`nsquare-style-${Date.now()}.png`}><Save size={18} /> Download Design</a>
+                ) : (<><Save size={18} /> Save Design</>)}
+              </Button>
               <Link to="/vendor-quotes"><Button variant="goldOutline" size="lg">Request Quote for This Design</Button></Link>
               <Link to="/consultation"><Button variant="goldOutline" size="lg"><Calendar size={18} /> Book Consultation</Button></Link>
             </div>
