@@ -6,6 +6,8 @@ import SectionHeader from '@/components/SectionHeader';
 import PageSEO from '@/components/PageSEO';
 import AIBadge from '@/components/AIBadge';
 import { Link } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 import heroImg from '@/assets/hero-ai-3d.jpg';
 
 const buildingTypes = ['Residential', 'Commercial', 'Villa', 'Apartment'];
