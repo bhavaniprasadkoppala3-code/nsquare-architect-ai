@@ -389,7 +389,11 @@ export default function AIRedesignPage() {
                 <div>
                   <p className="text-xs text-primary mb-2 font-body uppercase tracking-wider">AI Redesign — {selectedStyle}</p>
                   <div className="aspect-video rounded-lg overflow-hidden bg-card border border-primary/30">
-                    {uploadedImage && <img src={uploadedImage} alt={`AI redesign in ${selectedStyle} style`} className="w-full h-full object-cover brightness-110 contrast-110 hue-rotate-15" />}
+                    {generatedImage ? (
+                      <img src={generatedImage} alt={`AI redesign in ${selectedStyle} style`} className="w-full h-full object-cover" />
+                    ) : uploadedImage && (
+                      <img src={uploadedImage} alt={`AI redesign in ${selectedStyle} style`} className="w-full h-full object-cover brightness-110 contrast-110 hue-rotate-15" />
+                    )}
                   </div>
                 </div>
               </div>
