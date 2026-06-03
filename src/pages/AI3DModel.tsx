@@ -224,7 +224,11 @@ export default function AI3DModelPage() {
 
             {/* Actions */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="gold" size="lg"><Download size={18} /> Download 3D Model (.OBJ)</Button>
+              <Button variant="gold" size="lg" asChild={!!generatedImage} disabled={!generatedImage}>
+                {generatedImage ? (
+                  <a href={generatedImage} download={`nsquare-3d-${Date.now()}.png`}><Download size={18} /> Download Render</a>
+                ) : (<><Download size={18} /> Download Render</>)}
+              </Button>
               <Button variant="goldOutline" size="lg"><Download size={18} /> Download Floor Plan PDF</Button>
               <Button variant="goldOutline" size="lg"><Share2 size={18} /> Share with Team</Button>
             </div>
