@@ -27,17 +27,37 @@ export default function AI3DModelPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingStep, setProcessingStep] = useState('');
   const [progress, setProgress] = useState(0);
+  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
 
   const handleGenerate = async () => {
     setIsProcessing(true);
+    setGeneratedImage(null);
     const steps = ['Analyzing floor plan...', 'Generating 3D geometry...', 'Applying materials & textures...', 'Rendering final model...'];
-    for (let i = 0; i < steps.length; i++) {
-      setProcessingStep(steps[i]);
-      setProgress(((i + 1) / steps.length) * 100);
-      await new Promise(r => setTimeout(r, 1000));
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < steps.length) {
+        setProcessingStep(steps[i]);
+        setProgress(((i + 1) / steps.length) * 90);
+        i++;
+      }
+    }, 1200);
+
+    const prompt = `Photorealistic 3D architectural exterior render of a ${floors}-floor ${buildingType.toLowerCase()} building in ${style} style. Exterior finish: ${exterior}. ${landscaping ? 'Includes lush landscaping with trees and pathways.' : 'Minimal landscaping.'} ${furnishing === 'Fully Styled' ? 'Fully furnished interior visible through large windows.' : furnishing === 'Furnished' ? 'Furnished interior glimpses.' : 'Shell structure.'} Architectural visualization, cinematic lighting, golden hour, ultra-detailed, 8K quality.`;
+
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-design', { body: { prompt } });
+      clearInterval(interval);
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setProgress(100);
+      setGeneratedImage(data.image);
+      setIsProcessing(false);
+      setShowResult(true);
+    } catch (err) {
+      clearInterval(interval);
+      setIsProcessing(false);
+      toast.error(err instanceof Error ? err.message : 'Generation failed');
     }
-    setIsProcessing(false);
-    setShowResult(true);
   };
 
   return (
