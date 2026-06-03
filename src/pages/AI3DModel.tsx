@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Upload, Download, Share2, Sparkles, Box } from 'lucide-react';
+import { Upload, Download, Share2, Sparkles, Box, Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SectionHeader from '@/components/SectionHeader';
 import PageSEO from '@/components/PageSEO';
@@ -9,6 +9,8 @@ import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import heroImg from '@/assets/hero-ai-3d.jpg';
+
+const Building3DViewer = lazy(() => import('@/components/Building3DViewer'));
 
 const buildingTypes = ['Residential', 'Commercial', 'Villa', 'Apartment'];
 const styleOptions = ['Modern', 'Colonial', 'Contemporary', 'Minimalist', 'Mediterranean'];
@@ -192,21 +194,40 @@ export default function AI3DModelPage() {
           </div>
         ) : (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
-            {/* 3D Viewer Placeholder */}
+            {/* Interactive 3D Viewer */}
             <div className="bg-card border border-border rounded-lg p-8">
-              <h3 className="font-display text-2xl font-semibold text-foreground mb-6">Your 3D Model</h3>
-              <div className="aspect-video bg-surface rounded-lg border border-border flex items-center justify-center relative overflow-hidden">
-                {generatedImage ? (
-                  <img src={generatedImage} alt="AI-generated 3D architectural model" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="text-center">
-                    <Box size={80} className="mx-auto text-primary/30 animate-rotate-slow" />
-                    <p className="text-muted-foreground font-body mt-4 text-sm">Interactive 3D Model Viewer</p>
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent pointer-events-none" />
+              <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+                <h3 className="font-display text-2xl font-semibold text-foreground">Your Interactive 3D Model</h3>
+                <span className="text-[10px] tracking-[0.3em] uppercase text-primary font-body">Live · Orbit Enabled</span>
               </div>
+              <Suspense fallback={
+                <div className="aspect-video bg-surface rounded-lg border border-border flex items-center justify-center">
+                  <Box size={60} className="text-primary/40 animate-rotate-slow" />
+                </div>
+              }>
+                <Building3DViewer
+                  floors={floors}
+                  buildingType={buildingType}
+                  style={style}
+                  exterior={exterior}
+                  landscaping={landscaping}
+                  furnishing={furnishing}
+                />
+              </Suspense>
             </div>
+
+            {/* AI Reference Render */}
+            {generatedImage && (
+              <div className="bg-card border border-border rounded-lg p-8">
+                <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                  <h3 className="font-display text-xl font-semibold text-foreground">AI Photoreal Reference</h3>
+                  <span className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground font-body">Gemini Render</span>
+                </div>
+                <div className="aspect-video bg-surface rounded-lg border border-border overflow-hidden">
+                  <img src={generatedImage} alt="AI photoreal architectural render" className="w-full h-full object-cover" />
+                </div>
+              </div>
+            )}
 
             {/* Stats */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -223,13 +244,21 @@ export default function AI3DModelPage() {
             </div>
 
             {/* Actions */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="gold" size="lg" asChild={!!generatedImage} disabled={!generatedImage}>
-                {generatedImage ? (
-                  <a href={generatedImage} download={`nsquare-3d-${Date.now()}.png`}><Download size={18} /> Download Render</a>
-                ) : (<><Download size={18} /> Download Render</>)}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center flex-wrap">
+              <Button
+                variant="gold"
+                size="lg"
+                onClick={() => (document.querySelector('[data-snapshot]') as HTMLButtonElement | null)?.click()}
+              >
+                <Camera size={18} /> Export 3D Snapshot
               </Button>
-              <Button variant="goldOutline" size="lg"><Download size={18} /> Download Floor Plan PDF</Button>
+              {generatedImage && (
+                <Button variant="goldOutline" size="lg" asChild>
+                  <a href={generatedImage} download={`nsquare-render-${Date.now()}.png`}>
+                    <Download size={18} /> Download AI Render
+                  </a>
+                </Button>
+              )}
               <Button variant="goldOutline" size="lg"><Share2 size={18} /> Share with Team</Button>
             </div>
 
