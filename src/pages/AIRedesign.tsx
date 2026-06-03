@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import AIBadge from '@/components/AIBadge';
 import PageSEO from '@/components/PageSEO';
 import { Link } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 import heroImg from '@/assets/hero-ai-redesign.jpg';
 
 const roomTypes = [
