@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Upload, Download, Share2, Sparkles, Box } from 'lucide-react';
+import { Upload, Download, Share2, Sparkles, Box, Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SectionHeader from '@/components/SectionHeader';
 import PageSEO from '@/components/PageSEO';
@@ -9,6 +9,8 @@ import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import heroImg from '@/assets/hero-ai-3d.jpg';
+
+const Building3DViewer = lazy(() => import('@/components/Building3DViewer'));
 
 const buildingTypes = ['Residential', 'Commercial', 'Villa', 'Apartment'];
 const styleOptions = ['Modern', 'Colonial', 'Contemporary', 'Minimalist', 'Mediterranean'];
