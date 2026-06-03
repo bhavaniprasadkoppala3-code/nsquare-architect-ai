@@ -30,6 +30,7 @@ export default function AIStyleGeneratorPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingStep, setProcessingStep] = useState('');
   const [progress, setProgress] = useState(0);
+  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
 
   const toggleChip = (v: string, list: string[], setter: React.Dispatch<React.SetStateAction<string[]>>) => {
     setter(list.includes(v) ? list.filter(x => x !== v) : list.length < 3 ? [...list, v] : list);
@@ -39,14 +40,30 @@ export default function AIStyleGeneratorPage() {
 
   const handleGenerate = async () => {
     setIsProcessing(true);
+    setGeneratedImage(null);
     const steps = ['Understanding your brief...', 'Curating design elements...', 'Generating interior design...'];
-    for (let i = 0; i < steps.length; i++) {
-      setProcessingStep(steps[i]);
-      setProgress(((i + 1) / steps.length) * 100);
-      await new Promise(r => setTimeout(r, 1200));
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < steps.length) { setProcessingStep(steps[i]); setProgress(((i + 1) / steps.length) * 90); i++; }
+    }, 1300);
+
+    const dim = width && length ? `${width}x${length}${height ? `x${height}` : ''} ft` : '';
+    const prompt = `Photorealistic 8K interior design render. ${description || 'A beautifully designed room.'} ${dim ? `Room dimensions: ${dim}.` : ''} Style: ${style || 'Modern Minimalist'}. Mood: ${selectedMoods.join(', ') || 'serene'}. ${selectedReqs.length ? `Requirements: ${selectedReqs.join(', ')}.` : ''} Budget tier: ${budgetLabel}. Cinematic lighting, architectural digest quality, ultra-detailed.`;
+
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-design', { body: { prompt } });
+      clearInterval(interval);
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setProgress(100);
+      setGeneratedImage(data.image);
+      setIsProcessing(false);
+      setShowResult(true);
+    } catch (err) {
+      clearInterval(interval);
+      setIsProcessing(false);
+      toast.error(err instanceof Error ? err.message : 'Generation failed');
     }
-    setIsProcessing(false);
-    setShowResult(true);
   };
 
   return (
