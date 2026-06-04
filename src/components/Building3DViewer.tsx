@@ -1,5 +1,5 @@
 import { Suspense, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useLoader } from '@react-three/fiber';
 import { OrbitControls, ContactShadows, Environment, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { RotateCw, Maximize2, Box as BoxIcon } from 'lucide-react';
@@ -11,6 +11,29 @@ export interface Building3DViewerProps {
   exterior: string;
   landscaping: boolean;
   furnishing: string;
+  aiImageUrl?: string | null;
+}
+
+function AIBackdrop({ url }: { url: string }) {
+  const texture = useLoader(THREE.TextureLoader, url);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return (
+    <mesh position={[0, 6, -12]}>
+      <planeGeometry args={[28, 14]} />
+      <meshBasicMaterial map={texture} toneMapped={false} transparent opacity={0.85} />
+    </mesh>
+  );
+}
+
+function AIFacade({ url, width, height, z }: { url: string; width: number; height: number; z: number }) {
+  const texture = useLoader(THREE.TextureLoader, url);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return (
+    <mesh position={[0, height / 2, z + 0.02]}>
+      <planeGeometry args={[width, height]} />
+      <meshStandardMaterial map={texture} roughness={0.6} metalness={0.1} toneMapped={false} />
+    </mesh>
+  );
 }
 
 const EXTERIOR_MATERIAL: Record<string, { color: string; roughness: number; metalness: number }> = {
@@ -70,7 +93,7 @@ function Tree({ position }: { position: [number, number, number] }) {
   );
 }
 
-function Building({ floors, buildingType, style, exterior, landscaping, furnishing, autoRotate, wireframe }: Building3DViewerProps & { autoRotate: boolean; wireframe: boolean }) {
+function Building({ floors, buildingType, style, exterior, landscaping, furnishing, aiImageUrl, autoRotate, wireframe }: Building3DViewerProps & { autoRotate: boolean; wireframe: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
   const floorHeight = 1.1;
   const { w, d } = TYPE_FOOTPRINT[buildingType] ?? TYPE_FOOTPRINT.Residential;
@@ -140,6 +163,13 @@ function Building({ floors, buildingType, style, exterior, landscaping, furnishi
         <boxGeometry args={[0.7, 0.9, 0.05]} />
         <meshStandardMaterial color="#c9a84c" roughness={0.3} metalness={0.8} />
       </mesh>
+
+      {/* AI-generated facade overlay — wraps the front face with the latest AI render */}
+      {aiImageUrl && !wireframe && (
+        <Suspense fallback={null}>
+          <AIFacade url={aiImageUrl} width={w * 0.98} height={totalH * 0.98} z={d / 2} />
+        </Suspense>
+      )}
     </group>
   );
 }
@@ -178,6 +208,12 @@ function Scene({ landscaping, ...props }: Building3DViewerProps & { autoRotate: 
           [-4, 0, 3], [4, 0, 3], [-5, 0, -2], [5, 0, -2],
           [-3.5, 0, 5.5], [3.5, 0, 5.5], [-6, 0, 1], [6, 0, 1],
         ].map((p, i) => <Tree key={i} position={p as [number, number, number]} />)}
+
+      {props.aiImageUrl && (
+        <Suspense fallback={null}>
+          <AIBackdrop url={props.aiImageUrl} />
+        </Suspense>
+      )}
 
       <ContactShadows position={[0, 0.005, 0]} opacity={0.55} scale={20} blur={2.5} far={8} />
       <Environment preset="sunset" />
