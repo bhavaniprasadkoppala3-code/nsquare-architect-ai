@@ -209,6 +209,12 @@ function Scene({ landscaping, ...props }: Building3DViewerProps & { autoRotate: 
           [-3.5, 0, 5.5], [3.5, 0, 5.5], [-6, 0, 1], [6, 0, 1],
         ].map((p, i) => <Tree key={i} position={p as [number, number, number]} />)}
 
+      {props.aiImageUrl && (
+        <Suspense fallback={null}>
+          <AIBackdrop url={props.aiImageUrl} />
+        </Suspense>
+      )}
+
       <ContactShadows position={[0, 0.005, 0]} opacity={0.55} scale={20} blur={2.5} far={8} />
       <Environment preset="sunset" />
       <fog attach="fog" args={['#0d0d0d', 18, 38]} />
