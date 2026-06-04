@@ -1,5 +1,5 @@
 import { Suspense, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useLoader } from '@react-three/fiber';
 import { OrbitControls, ContactShadows, Environment, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { RotateCw, Maximize2, Box as BoxIcon } from 'lucide-react';
@@ -11,6 +11,29 @@ export interface Building3DViewerProps {
   exterior: string;
   landscaping: boolean;
   furnishing: string;
+  aiImageUrl?: string | null;
+}
+
+function AIBackdrop({ url }: { url: string }) {
+  const texture = useLoader(THREE.TextureLoader, url);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return (
+    <mesh position={[0, 6, -12]}>
+      <planeGeometry args={[28, 14]} />
+      <meshBasicMaterial map={texture} toneMapped={false} transparent opacity={0.85} />
+    </mesh>
+  );
+}
+
+function AIFacade({ url, width, height, z }: { url: string; width: number; height: number; z: number }) {
+  const texture = useLoader(THREE.TextureLoader, url);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return (
+    <mesh position={[0, height / 2, z + 0.02]}>
+      <planeGeometry args={[width, height]} />
+      <meshStandardMaterial map={texture} roughness={0.6} metalness={0.1} toneMapped={false} />
+    </mesh>
+  );
 }
 
 const EXTERIOR_MATERIAL: Record<string, { color: string; roughness: number; metalness: number }> = {
