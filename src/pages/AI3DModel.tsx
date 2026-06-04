@@ -30,11 +30,13 @@ export default function AI3DModelPage() {
   const [processingStep, setProcessingStep] = useState('');
   const [progress, setProgress] = useState(0);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
+  const [aiShape, setAiShape] = useState<any>(null);
 
   const handleGenerate = async () => {
     setIsProcessing(true);
     setGeneratedImage(null);
-    const steps = ['Analyzing floor plan...', 'Generating 3D geometry...', 'Applying materials & textures...', 'Rendering final model...'];
+    setAiShape(null);
+    const steps = ['Analyzing floor plan...', 'Generating 3D geometry...', 'Applying materials & textures...', 'Reading AI render dimensions...', 'Rendering final model...'];
     let i = 0;
     const interval = setInterval(() => {
       if (i < steps.length) {
@@ -42,17 +44,29 @@ export default function AI3DModelPage() {
         setProgress(((i + 1) / steps.length) * 90);
         i++;
       }
-    }, 1200);
+    }, 1100);
 
     const prompt = `Photorealistic 3D architectural exterior render of a ${floors}-floor ${buildingType.toLowerCase()} building in ${style} style. Exterior finish: ${exterior}. ${landscaping ? 'Includes lush landscaping with trees and pathways.' : 'Minimal landscaping.'} ${furnishing === 'Fully Styled' ? 'Fully furnished interior visible through large windows.' : furnishing === 'Furnished' ? 'Furnished interior glimpses.' : 'Shell structure.'} Architectural visualization, cinematic lighting, golden hour, ultra-detailed, 8K quality.`;
 
     try {
       const { data, error } = await supabase.functions.invoke('generate-design', { body: { prompt } });
-      clearInterval(interval);
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      setProgress(100);
       setGeneratedImage(data.image);
+
+      // Vision pass — extract real structural parameters from the generated render
+      setProcessingStep('Reconstructing 3D shape from AI render...');
+      try {
+        const { data: analysis } = await supabase.functions.invoke('analyze-design', {
+          body: { imageUrl: data.image },
+        });
+        if (analysis?.shape) setAiShape(analysis.shape);
+      } catch (e) {
+        console.warn('Shape analysis failed, using base configuration', e);
+      }
+
+      clearInterval(interval);
+      setProgress(100);
       setIsProcessing(false);
       setShowResult(true);
     } catch (err) {
