@@ -163,6 +163,13 @@ function Building({ floors, buildingType, style, exterior, landscaping, furnishi
         <boxGeometry args={[0.7, 0.9, 0.05]} />
         <meshStandardMaterial color="#c9a84c" roughness={0.3} metalness={0.8} />
       </mesh>
+
+      {/* AI-generated facade overlay — wraps the front face with the latest AI render */}
+      {aiImageUrl && !wireframe && (
+        <Suspense fallback={null}>
+          <AIFacade url={aiImageUrl} width={w * 0.98} height={totalH * 0.98} z={d / 2} />
+        </Suspense>
+      )}
     </group>
   );
 }
