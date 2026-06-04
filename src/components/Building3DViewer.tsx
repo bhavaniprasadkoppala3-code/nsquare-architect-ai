@@ -93,7 +93,7 @@ function Tree({ position }: { position: [number, number, number] }) {
   );
 }
 
-function Building({ floors, buildingType, style, exterior, landscaping, furnishing, autoRotate, wireframe }: Building3DViewerProps & { autoRotate: boolean; wireframe: boolean }) {
+function Building({ floors, buildingType, style, exterior, landscaping, furnishing, aiImageUrl, autoRotate, wireframe }: Building3DViewerProps & { autoRotate: boolean; wireframe: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
   const floorHeight = 1.1;
   const { w, d } = TYPE_FOOTPRINT[buildingType] ?? TYPE_FOOTPRINT.Residential;
