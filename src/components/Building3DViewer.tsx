@@ -4,6 +4,23 @@ import { OrbitControls, ContactShadows, Environment, Html } from '@react-three/d
 import * as THREE from 'three';
 import { RotateCw, Maximize2, Box as BoxIcon } from 'lucide-react';
 
+export interface AIShape {
+  floors?: number;
+  widthRatio?: number;
+  depthRatio?: number;
+  roofType?: 'flat' | 'pitched' | 'dome' | 'stepped';
+  roofPitch?: number;
+  windowDensity?: number;
+  litRatio?: number;
+  dominantColor?: string;
+  trimColor?: string;
+  roughness?: number;
+  hasBalconies?: boolean;
+  balconyDepth?: number;
+  hasColumns?: boolean;
+  asymmetry?: number;
+}
+
 export interface Building3DViewerProps {
   floors: number;
   buildingType: string;
@@ -12,6 +29,7 @@ export interface Building3DViewerProps {
   landscaping: boolean;
   furnishing: string;
   aiImageUrl?: string | null;
+  aiShape?: AIShape | null;
 }
 
 function AIBackdrop({ url }: { url: string }) {
@@ -29,9 +47,18 @@ function AIFacade({ url, width, height, z }: { url: string; width: number; heigh
   const texture = useLoader(THREE.TextureLoader, url);
   texture.colorSpace = THREE.SRGBColorSpace;
   return (
-    <mesh position={[0, height / 2, z + 0.02]}>
-      <planeGeometry args={[width, height]} />
-      <meshStandardMaterial map={texture} roughness={0.6} metalness={0.1} toneMapped={false} />
+    <mesh position={[0, height / 2, z + 0.02]} castShadow receiveShadow>
+      {/* High-res plane so displacement actually deforms vertices */}
+      <planeGeometry args={[width, height, 96, 128]} />
+      <meshStandardMaterial
+        map={texture}
+        displacementMap={texture}
+        displacementScale={0.35}
+        displacementBias={-0.05}
+        roughness={0.55}
+        metalness={0.15}
+        toneMapped={false}
+      />
     </mesh>
   );
 }
