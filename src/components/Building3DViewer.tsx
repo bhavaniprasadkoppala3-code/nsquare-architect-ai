@@ -120,65 +120,124 @@ function Tree({ position }: { position: [number, number, number] }) {
   );
 }
 
-function Building({ floors, buildingType, style, exterior, landscaping, furnishing, aiImageUrl, autoRotate, wireframe }: Building3DViewerProps & { autoRotate: boolean; wireframe: boolean }) {
+function Building({ floors, buildingType, style, exterior, landscaping, furnishing, aiImageUrl, aiShape, autoRotate, wireframe }: Building3DViewerProps & { autoRotate: boolean; wireframe: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
   const floorHeight = 1.1;
-  const { w, d } = TYPE_FOOTPRINT[buildingType] ?? TYPE_FOOTPRINT.Residential;
+  const base = TYPE_FOOTPRINT[buildingType] ?? TYPE_FOOTPRINT.Residential;
   const mat = EXTERIOR_MATERIAL[exterior] ?? EXTERIOR_MATERIAL.Concrete;
-  const isPitched = ['Colonial', 'Mediterranean'].includes(style);
-  const totalH = floors * floorHeight;
-  const litProbability = furnishing === 'Fully Styled' ? 0.85 : furnishing === 'Furnished' ? 0.5 : 0.1;
+
+  // AI-derived overrides (vision analysis of the generated render)
+  const effFloors = Math.max(1, Math.round(aiShape?.floors ?? floors));
+  const w = base.w * (aiShape?.widthRatio ?? 1);
+  const d = base.d * (aiShape?.depthRatio ?? 1);
+  const facadeColor = aiShape?.dominantColor ?? mat.color;
+  const trimColor = aiShape?.trimColor ?? '#c9a84c';
+  const roughness = aiShape?.roughness ?? mat.roughness;
+  const roofType = aiShape?.roofType ?? (['Colonial', 'Mediterranean'].includes(style) ? 'pitched' : 'flat');
+  const roofPitch = aiShape?.roofPitch ?? 0.9;
+  const windowDensity = aiShape?.windowDensity ?? 0.6;
+  const litRatio = aiShape?.litRatio ?? (furnishing === 'Fully Styled' ? 0.85 : furnishing === 'Furnished' ? 0.5 : 0.1);
+  const hasBalconies = aiShape?.hasBalconies ?? false;
+  const balconyDepth = aiShape?.balconyDepth ?? 0.3;
+  const hasColumns = aiShape?.hasColumns ?? false;
+  const asymmetry = aiShape?.asymmetry ?? 0;
+
+  const totalH = effFloors * floorHeight;
 
   const litMap = useMemo(() => {
     const arr: boolean[] = [];
-    for (let i = 0; i < floors * 4; i++) arr.push(Math.random() < litProbability);
+    for (let i = 0; i < effFloors * 4; i++) arr.push(Math.random() < litRatio);
     return arr;
-  }, [floors, litProbability]);
+  }, [effFloors, litRatio]);
 
   useFrame((_, delta) => {
     if (autoRotate && groupRef.current) groupRef.current.rotation.y += delta * 0.25;
   });
 
-  const floorsArr = Array.from({ length: floors });
+  const floorsArr = Array.from({ length: effFloors });
 
   return (
     <group ref={groupRef} position={[0, 0, 0]}>
-      {/* Building shell */}
-      {floorsArr.map((_, i) => (
-        <mesh key={i} position={[0, i * floorHeight + floorHeight / 2, 0]} castShadow receiveShadow>
-          <boxGeometry args={[w, floorHeight * 0.98, d]} />
-          <meshStandardMaterial color={mat.color} roughness={mat.roughness} metalness={mat.metalness} wireframe={wireframe} />
-        </mesh>
-      ))}
+      {/* Building shell — stepped massing when asymmetry > 0 or roofType=stepped */}
+      {floorsArr.map((_, i) => {
+        const stepScale =
+          roofType === 'stepped'
+            ? 1 - (i / effFloors) * 0.35
+            : 1 - asymmetry * (i / effFloors) * 0.25;
+        const offsetX = asymmetry * (i / effFloors) * w * 0.15;
+        return (
+          <mesh
+            key={i}
+            position={[offsetX, i * floorHeight + floorHeight / 2, 0]}
+            castShadow
+            receiveShadow
+          >
+            <boxGeometry args={[w * stepScale, floorHeight * 0.98, d * stepScale]} />
+            <meshStandardMaterial color={facadeColor} roughness={roughness} metalness={mat.metalness} wireframe={wireframe} />
+          </mesh>
+        );
+      })}
 
-      {/* Floor separators (gold trim) */}
+      {/* Floor trim */}
       {floorsArr.map((_, i) => (
         <mesh key={`trim-${i}`} position={[0, (i + 1) * floorHeight, 0]}>
           <boxGeometry args={[w + 0.04, 0.04, d + 0.04]} />
-          <meshStandardMaterial color="#c9a84c" roughness={0.4} metalness={0.7} />
+          <meshStandardMaterial color={trimColor} roughness={0.4} metalness={0.7} />
         </mesh>
       ))}
 
-      {/* Windows on 4 sides */}
+      {/* Balconies */}
+      {hasBalconies && !wireframe && floorsArr.slice(1).map((_, idx) => {
+        const i = idx + 1;
+        return (
+          <mesh
+            key={`bal-${i}`}
+            position={[0, i * floorHeight + 0.05, d / 2 + balconyDepth / 2]}
+            castShadow
+          >
+            <boxGeometry args={[w * 0.7, 0.08, balconyDepth]} />
+            <meshStandardMaterial color={trimColor} roughness={0.5} metalness={0.5} />
+          </mesh>
+        );
+      })}
+
+      {/* Columns at the front */}
+      {hasColumns && !wireframe && [-1, 1].map((sx) => (
+        <mesh key={`col-${sx}`} position={[sx * w * 0.42, totalH / 2, d / 2 + 0.05]} castShadow>
+          <cylinderGeometry args={[0.08, 0.08, totalH, 12]} />
+          <meshStandardMaterial color={trimColor} roughness={0.4} metalness={0.6} />
+        </mesh>
+      ))}
+
+      {/* Windows scaled by density */}
       {!wireframe && floorsArr.map((_, i) => {
         const y = i * floorHeight + floorHeight / 2;
+        const wWidth = w * (0.5 + windowDensity * 0.45);
+        const dWidth = d * (0.5 + windowDensity * 0.45);
         return (
           <group key={`win-${i}`}>
-            <WindowGrid width={w * 0.85} height={floorHeight} y={y} z={d / 2 + 0.01} lit={litMap[i * 4]} />
-            <WindowGrid width={w * 0.85} height={floorHeight} y={y} z={-d / 2 - 0.01} rotationY={Math.PI} lit={litMap[i * 4 + 1]} />
-            <WindowGrid width={d * 0.85} height={floorHeight} y={y} z={0} rotationY={Math.PI / 2} lit={litMap[i * 4 + 2]} />
-            <WindowGrid width={d * 0.85} height={floorHeight} y={y} z={0} rotationY={-Math.PI / 2} lit={litMap[i * 4 + 3]} />
+            <WindowGrid width={wWidth} height={floorHeight} y={y} z={d / 2 + 0.01} lit={litMap[i * 4]} />
+            <WindowGrid width={wWidth} height={floorHeight} y={y} z={-d / 2 - 0.01} rotationY={Math.PI} lit={litMap[i * 4 + 1]} />
+            <WindowGrid width={dWidth} height={floorHeight} y={y} z={0} rotationY={Math.PI / 2} lit={litMap[i * 4 + 2]} />
+            <WindowGrid width={dWidth} height={floorHeight} y={y} z={0} rotationY={-Math.PI / 2} lit={litMap[i * 4 + 3]} />
           </group>
         );
       })}
 
-      {/* Roof */}
-      {isPitched ? (
-        <mesh position={[0, totalH + 0.4, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
-          <coneGeometry args={[Math.max(w, d) * 0.78, 0.9, 4]} />
+      {/* Roof — type from AI */}
+      {roofType === 'pitched' && (
+        <mesh position={[0, totalH + roofPitch / 2, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+          <coneGeometry args={[Math.max(w, d) * 0.78, roofPitch, 4]} />
           <meshStandardMaterial color="#5a2a1c" roughness={0.8} wireframe={wireframe} />
         </mesh>
-      ) : (
+      )}
+      {roofType === 'dome' && (
+        <mesh position={[0, totalH + 0.05, 0]} castShadow>
+          <sphereGeometry args={[Math.min(w, d) * 0.55, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshStandardMaterial color={trimColor} roughness={0.45} metalness={0.55} wireframe={wireframe} />
+        </mesh>
+      )}
+      {(roofType === 'flat' || roofType === 'stepped') && (
         <mesh position={[0, totalH + 0.05, 0]} castShadow>
           <boxGeometry args={[w + 0.2, 0.1, d + 0.2]} />
           <meshStandardMaterial color="#2a2a2a" roughness={0.9} wireframe={wireframe} />
@@ -188,10 +247,10 @@ function Building({ floors, buildingType, style, exterior, landscaping, furnishi
       {/* Entrance */}
       <mesh position={[0, 0.45, d / 2 + 0.02]} castShadow>
         <boxGeometry args={[0.7, 0.9, 0.05]} />
-        <meshStandardMaterial color="#c9a84c" roughness={0.3} metalness={0.8} />
+        <meshStandardMaterial color={trimColor} roughness={0.3} metalness={0.8} />
       </mesh>
 
-      {/* AI-generated facade overlay — wraps the front face with the latest AI render */}
+      {/* AI render as displacement-mapped facade — actual vertex deformation */}
       {aiImageUrl && !wireframe && (
         <Suspense fallback={null}>
           <AIFacade url={aiImageUrl} width={w * 0.98} height={totalH * 0.98} z={d / 2} />
