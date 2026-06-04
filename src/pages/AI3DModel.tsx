@@ -227,6 +227,7 @@ export default function AI3DModelPage() {
                   landscaping={landscaping}
                   furnishing={furnishing}
                   aiImageUrl={generatedImage}
+                  aiShape={aiShape}
                 />
               </Suspense>
             </div>
