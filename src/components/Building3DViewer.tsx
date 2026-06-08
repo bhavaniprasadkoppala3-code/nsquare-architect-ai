@@ -33,6 +33,14 @@ export interface Building3DViewerProps {
   meshUrl?: string | null;
 }
 
+function RotatingGroup({ autoRotate, children }: { autoRotate: boolean; children: React.ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame((_, delta) => {
+    if (autoRotate && ref.current) ref.current.rotation.y += delta * 0.25;
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
 function GeneratedMesh({ url, wireframe }: { url: string; wireframe: boolean }) {
   const { scene } = useGLTF(url);
   const cloned = useMemo(() => scene.clone(true), [scene]);
