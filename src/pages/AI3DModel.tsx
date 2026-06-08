@@ -32,12 +32,14 @@ export default function AI3DModelPage() {
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
   const [aiShape, setAiShape] = useState<any>(null);
   const [meshUrl, setMeshUrl] = useState<string | null>(null);
+  const [meshTextureUrl, setMeshTextureUrl] = useState<string | null>(null);
 
   const handleGenerate = async () => {
     setIsProcessing(true);
     setGeneratedImage(null);
     setAiShape(null);
     setMeshUrl(null);
+    setMeshTextureUrl(null);
     const steps = ['Analyzing floor plan...', 'Generating 3D geometry...', 'Applying materials & textures...', 'Reconstructing high-fidelity 3D mesh...', 'Rendering final model...'];
     let i = 0;
     const interval = setInterval(() => {
@@ -56,36 +58,40 @@ export default function AI3DModelPage() {
       if (data?.error) throw new Error(data.error);
       setGeneratedImage(data.image);
 
-      // High-fidelity mesh via Stability Stable Fast 3D
-      setProcessingStep('Reconstructing high-fidelity 3D mesh...');
-      let meshSucceeded = false;
-      try {
-        const { data: mesh, error: meshErr } = await supabase.functions.invoke('generate-mesh', {
-          body: { imageUrl: data.image },
-        });
-        if (meshErr) throw meshErr;
-        if (mesh?.error) throw new Error(mesh.error);
-        if (mesh?.glb) {
-          setMeshUrl(mesh.glb);
-          meshSucceeded = true;
-        }
-      } catch (e) {
-        console.warn('Mesh generation failed, falling back to vision shape', e);
-        toast.warning('High-fidelity mesh unavailable — showing reconstructed approximation');
-      }
+      // High-fidelity mesh via InstantMesh (Replicate). Async start + client-side poll.
+      setProcessingStep('Reconstructing 3D mesh with InstantMesh...');
+      const { data: started, error: startErr } = await supabase.functions.invoke('generate-mesh', {
+        body: { imageUrl: data.image },
+      });
+      if (startErr) throw new Error(startErr.message ?? 'Mesh start failed');
+      if (started?.error) throw new Error(started.error);
+      const predictionId: string | undefined = started?.id;
+      if (!predictionId) throw new Error('InstantMesh did not return a prediction id');
 
-      // Vision fallback when SF3D didn't return a mesh
-      if (!meshSucceeded) {
-        setProcessingStep('Reconstructing 3D shape from AI render...');
-        try {
-          const { data: analysis } = await supabase.functions.invoke('analyze-design', {
-            body: { imageUrl: data.image },
-          });
-          if (analysis?.shape) setAiShape(analysis.shape);
-        } catch (e) {
-          console.warn('Shape analysis failed, using base configuration', e);
+      const fnUrl = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/generate-mesh?action=status&id=${predictionId}`;
+      const anon = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      const start = Date.now();
+      const maxMs = 10 * 60 * 1000; // 10 min cap
+      let objUrl: string | null = null;
+      let texUrl: string | null = null;
+      while (Date.now() - start < maxMs) {
+        await new Promise((r) => setTimeout(r, 5000));
+        const r = await fetch(fnUrl, { headers: { apikey: anon, Authorization: `Bearer ${anon}` } });
+        const s = await r.json();
+        if (s.status === 'succeeded') {
+          objUrl = s.obj;
+          texUrl = s.tex;
+          break;
         }
+        if (s.status === 'failed' || s.status === 'canceled') {
+          throw new Error(s.error ?? 'InstantMesh generation failed');
+        }
+        const elapsed = Math.min(95, 50 + ((Date.now() - start) / maxMs) * 45);
+        setProgress(elapsed);
       }
+      if (!objUrl) throw new Error('InstantMesh timed out');
+      setMeshUrl(objUrl);
+      setMeshTextureUrl(texUrl);
 
       clearInterval(interval);
       setProgress(100);
