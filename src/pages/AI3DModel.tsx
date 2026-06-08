@@ -56,15 +56,35 @@ export default function AI3DModelPage() {
       if (data?.error) throw new Error(data.error);
       setGeneratedImage(data.image);
 
-      // Vision pass — extract real structural parameters from the generated render
-      setProcessingStep('Reconstructing 3D shape from AI render...');
+      // High-fidelity mesh via Stability Stable Fast 3D
+      setProcessingStep('Reconstructing high-fidelity 3D mesh...');
+      let meshSucceeded = false;
       try {
-        const { data: analysis } = await supabase.functions.invoke('analyze-design', {
+        const { data: mesh, error: meshErr } = await supabase.functions.invoke('generate-mesh', {
           body: { imageUrl: data.image },
         });
-        if (analysis?.shape) setAiShape(analysis.shape);
+        if (meshErr) throw meshErr;
+        if (mesh?.error) throw new Error(mesh.error);
+        if (mesh?.glb) {
+          setMeshUrl(mesh.glb);
+          meshSucceeded = true;
+        }
       } catch (e) {
-        console.warn('Shape analysis failed, using base configuration', e);
+        console.warn('Mesh generation failed, falling back to vision shape', e);
+        toast.warning('High-fidelity mesh unavailable — showing reconstructed approximation');
+      }
+
+      // Vision fallback when SF3D didn't return a mesh
+      if (!meshSucceeded) {
+        setProcessingStep('Reconstructing 3D shape from AI render...');
+        try {
+          const { data: analysis } = await supabase.functions.invoke('analyze-design', {
+            body: { imageUrl: data.image },
+          });
+          if (analysis?.shape) setAiShape(analysis.shape);
+        } catch (e) {
+          console.warn('Shape analysis failed, using base configuration', e);
+        }
       }
 
       clearInterval(interval);
