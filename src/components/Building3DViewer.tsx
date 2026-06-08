@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Canvas, useFrame, useLoader } from '@react-three/fiber';
 import { OrbitControls, ContactShadows, Environment, Html, useGLTF, Bounds } from '@react-three/drei';
 import * as THREE from 'three';
@@ -33,7 +33,7 @@ export interface Building3DViewerProps {
   meshUrl?: string | null;
 }
 
-function RotatingGroup({ autoRotate, children }: { autoRotate: boolean; children: React.ReactNode }) {
+function RotatingGroup({ autoRotate, children }: { autoRotate: boolean; children: ReactNode }) {
   const ref = useRef<THREE.Group>(null);
   useFrame((_, delta) => {
     if (autoRotate && ref.current) ref.current.rotation.y += delta * 0.25;
