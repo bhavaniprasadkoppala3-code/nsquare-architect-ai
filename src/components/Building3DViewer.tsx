@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from '
 import { Canvas, useFrame, useLoader } from '@react-three/fiber';
 import { OrbitControls, ContactShadows, Environment, Html, useGLTF, Bounds } from '@react-three/drei';
 import * as THREE from 'three';
+import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { RotateCw, Maximize2, Box as BoxIcon } from 'lucide-react';
 
 export interface AIShape {
@@ -31,6 +32,7 @@ export interface Building3DViewerProps {
   aiImageUrl?: string | null;
   aiShape?: AIShape | null;
   meshUrl?: string | null;
+  meshTextureUrl?: string | null;
 }
 
 function RotatingGroup({ autoRotate, children }: { autoRotate: boolean; children: ReactNode }) {
@@ -41,20 +43,38 @@ function RotatingGroup({ autoRotate, children }: { autoRotate: boolean; children
   return <group ref={ref}>{children}</group>;
 }
 
-function GeneratedMesh({ url, wireframe }: { url: string; wireframe: boolean }) {
-  const { scene } = useGLTF(url);
-  const cloned = useMemo(() => scene.clone(true), [scene]);
+function GeneratedMesh({ url, textureUrl, wireframe }: { url: string; textureUrl?: string | null; wireframe: boolean }) {
+  const isObj = url.toLowerCase().endsWith('.obj') || url.includes('.obj?');
+  // Dynamic-import OBJLoader from three examples
+  const obj = isObj ? useLoader(OBJLoader as any, url) : null;
+  const gltf = !isObj ? useGLTF(url) : null;
+  const texture = textureUrl ? useLoader(THREE.TextureLoader, textureUrl) : null;
+  if (texture) texture.colorSpace = THREE.SRGBColorSpace;
+
+  const root = useMemo(() => (isObj ? (obj as any).clone(true) : (gltf as any).scene.clone(true)), [isObj, obj, gltf]);
+
   useEffect(() => {
-    cloned.traverse((obj: any) => {
-      if (obj.isMesh) {
-        obj.castShadow = true;
-        obj.receiveShadow = true;
-        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-        mats.forEach((m: any) => { if (m) m.wireframe = wireframe; });
+    root.traverse((o: any) => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+        if (isObj) {
+          o.material = new THREE.MeshStandardMaterial({
+            map: texture ?? null,
+            color: texture ? 0xffffff : 0xbfbcb4,
+            roughness: 0.7,
+            metalness: 0.05,
+            wireframe,
+          });
+        } else {
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          mats.forEach((m: any) => { if (m) m.wireframe = wireframe; });
+        }
       }
     });
-  }, [cloned, wireframe]);
-  return <primitive object={cloned} />;
+  }, [root, wireframe, isObj, texture]);
+
+  return <primitive object={root} />;
 }
 
 function AIBackdrop({ url }: { url: string }) {
@@ -315,7 +335,7 @@ function Scene({ landscaping, ...props }: Building3DViewerProps & { autoRotate: 
         <RotatingGroup autoRotate={props.autoRotate}>
           <Bounds fit clip observe margin={1.2}>
             <Suspense fallback={null}>
-              <GeneratedMesh url={props.meshUrl} wireframe={props.wireframe} />
+              <GeneratedMesh url={props.meshUrl} textureUrl={props.meshTextureUrl} wireframe={props.wireframe} />
             </Suspense>
           </Bounds>
         </RotatingGroup>

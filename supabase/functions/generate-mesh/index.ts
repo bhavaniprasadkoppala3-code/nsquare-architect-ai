@@ -1,80 +1,95 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
+const GW = 'https://connector-gateway.lovable.dev/replicate/v1';
+const INSTANTMESH_VERSION = '4f151757fd04d508b84f2192a17f58d11673971f05d9cb1fd8bd8149c6fc7cbb';
+
+function authHeaders() {
+  const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
+  const REPLICATE_API_KEY = Deno.env.get('REPLICATE_API_KEY');
+  if (!LOVABLE_API_KEY || !REPLICATE_API_KEY) throw new Error('Replicate connector not configured');
+  return {
+    Authorization: `Bearer ${LOVABLE_API_KEY}`,
+    'X-Connection-Api-Key': REPLICATE_API_KEY,
+  };
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
   try {
+    const url = new URL(req.url);
+    const action = url.searchParams.get('action') ?? (req.method === 'GET' ? 'status' : 'start');
+    const headers = authHeaders();
+
+    // ---- STATUS POLL ----
+    if (action === 'status') {
+      const id = url.searchParams.get('id');
+      if (!id) return json({ error: 'Missing id' }, 400);
+      const r = await fetch(`${GW}/predictions/${id}`, { headers });
+      const data = await r.json();
+      if (!r.ok) return json({ error: data?.detail ?? 'Status fetch failed' }, r.status);
+      const outputs: string[] = Array.isArray(data.output) ? data.output : [];
+      const obj = outputs.find((u) => u.toLowerCase().endsWith('.obj')) ?? null;
+      const mtl = outputs.find((u) => u.toLowerCase().endsWith('.mtl')) ?? null;
+      const tex = outputs.find((u) => u.toLowerCase().endsWith('.png') && !u.includes('mv_show')) ?? null;
+      return json({ status: data.status, error: data.error, obj, mtl, tex });
+    }
+
+    // ---- START ----
     const { imageUrl } = await req.json();
-    if (!imageUrl || typeof imageUrl !== 'string') {
-      return new Response(JSON.stringify({ error: 'Missing imageUrl' }), {
-        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    if (!imageUrl || typeof imageUrl !== 'string') return json({ error: 'Missing imageUrl' }, 400);
 
-    const STABILITY_API_KEY = Deno.env.get('STABILITY_API_KEY');
-    if (!STABILITY_API_KEY) {
-      return new Response(JSON.stringify({ error: 'STABILITY_API_KEY not configured' }), {
-        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // Decode data URL or fetch http URL
-    let imageBlob: Blob;
+    // Decode data URL or fetch http
+    let blob: Blob;
     if (imageUrl.startsWith('data:')) {
       const [meta, b64] = imageUrl.split(',');
       const mime = meta.match(/data:(.*?);base64/)?.[1] ?? 'image/png';
-      const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-      imageBlob = new Blob([bin], { type: mime });
+      const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      blob = new Blob([bin], { type: mime });
     } else {
       const r = await fetch(imageUrl);
       if (!r.ok) throw new Error(`Failed to fetch source image: ${r.status}`);
-      imageBlob = await r.blob();
+      blob = await r.blob();
     }
 
+    // Upload to Replicate so InstantMesh can access it
     const form = new FormData();
-    form.append('image', imageBlob, 'render.png');
-    form.append('texture_resolution', '1024');
-    form.append('remesh', 'quad');
-    form.append('foreground_ratio', '0.85');
+    form.append('content', blob, 'render.png');
+    const upRes = await fetch(`${GW}/files`, { method: 'POST', headers, body: form });
+    const upData = await upRes.json();
+    if (!upRes.ok) {
+      console.error('Replicate upload failed', upRes.status, upData);
+      return json({ error: 'Image upload failed', detail: upData }, upRes.status);
+    }
+    const fileUrl: string | undefined = upData?.urls?.get;
+    if (!fileUrl) return json({ error: 'Upload returned no URL' }, 500);
 
-    const sfRes = await fetch('https://api.stability.ai/v2beta/3d/stable-fast-3d', {
+    // Create InstantMesh prediction (community model — use version hash)
+    const predRes = await fetch(`${GW}/predictions`, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${STABILITY_API_KEY}`,
-        Accept: 'model/gltf-binary',
-      },
-      body: form,
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        version: INSTANTMESH_VERSION,
+        input: {
+          image_path: fileUrl,
+          seed: 42,
+          sample_steps: 75,
+          export_video: false,
+          export_texmap: true,
+          remove_background: true,
+        },
+      }),
     });
-
-    if (!sfRes.ok) {
-      const text = await sfRes.text();
-      console.error('Stability SF3D error', sfRes.status, text);
-      let message = `Mesh generation failed (${sfRes.status})`;
-      if (sfRes.status === 402) message = 'Stability AI credits exhausted';
-      else if (sfRes.status === 429) message = 'Stability AI rate limit — try again shortly';
-      else if (sfRes.status === 400) message = 'Stability AI rejected the image';
-      return new Response(JSON.stringify({ error: message, detail: text.slice(0, 500) }), {
-        status: sfRes.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    const pred = await predRes.json();
+    if (!predRes.ok) {
+      console.error('InstantMesh create failed', predRes.status, pred);
+      return json({ error: pred?.detail ?? 'InstantMesh failed to start' }, predRes.status);
     }
-
-    const glbBuf = new Uint8Array(await sfRes.arrayBuffer());
-    // Base64 encode in chunks to avoid call-stack limits
-    let binary = '';
-    const chunkSize = 0x8000;
-    for (let i = 0; i < glbBuf.length; i += chunkSize) {
-      binary += String.fromCharCode(...glbBuf.subarray(i, i + chunkSize));
-    }
-    const b64 = btoa(binary);
-    const glb = `data:model/gltf-binary;base64,${b64}`;
-
-    return new Response(JSON.stringify({ glb }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return json({ id: pred.id, status: pred.status });
   } catch (e) {
     console.error('generate-mesh error', e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : 'Unknown' }), {
-      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return json({ error: e instanceof Error ? e.message : 'Unknown' }, 500);
   }
 });
