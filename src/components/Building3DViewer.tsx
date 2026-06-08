@@ -1,6 +1,6 @@
-import { Suspense, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Canvas, useFrame, useLoader } from '@react-three/fiber';
-import { OrbitControls, ContactShadows, Environment, Html } from '@react-three/drei';
+import { OrbitControls, ContactShadows, Environment, Html, useGLTF, Bounds } from '@react-three/drei';
 import * as THREE from 'three';
 import { RotateCw, Maximize2, Box as BoxIcon } from 'lucide-react';
 
@@ -30,6 +30,31 @@ export interface Building3DViewerProps {
   furnishing: string;
   aiImageUrl?: string | null;
   aiShape?: AIShape | null;
+  meshUrl?: string | null;
+}
+
+function RotatingGroup({ autoRotate, children }: { autoRotate: boolean; children: ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame((_, delta) => {
+    if (autoRotate && ref.current) ref.current.rotation.y += delta * 0.25;
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
+function GeneratedMesh({ url, wireframe }: { url: string; wireframe: boolean }) {
+  const { scene } = useGLTF(url);
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+  useEffect(() => {
+    cloned.traverse((obj: any) => {
+      if (obj.isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((m: any) => { if (m) m.wireframe = wireframe; });
+      }
+    });
+  }, [cloned, wireframe]);
+  return <primitive object={cloned} />;
 }
 
 function AIBackdrop({ url }: { url: string }) {
@@ -286,7 +311,17 @@ function Scene({ landscaping, ...props }: Building3DViewerProps & { autoRotate: 
         <meshStandardMaterial color="#7a7060" roughness={0.95} />
       </mesh>
 
-      <Building {...props} landscaping={landscaping} />
+      {props.meshUrl ? (
+        <RotatingGroup autoRotate={props.autoRotate}>
+          <Bounds fit clip observe margin={1.2}>
+            <Suspense fallback={null}>
+              <GeneratedMesh url={props.meshUrl} wireframe={props.wireframe} />
+            </Suspense>
+          </Bounds>
+        </RotatingGroup>
+      ) : (
+        <Building {...props} landscaping={landscaping} />
+      )}
 
       {/* Trees */}
       {landscaping &&
