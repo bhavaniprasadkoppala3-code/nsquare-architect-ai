@@ -250,6 +250,7 @@ export default function AI3DModelPage() {
                   furnishing={furnishing}
                   aiImageUrl={generatedImage}
                   aiShape={aiShape}
+                  meshUrl={meshUrl}
                 />
               </Suspense>
             </div>
@@ -294,6 +295,13 @@ export default function AI3DModelPage() {
                 <Button variant="goldOutline" size="lg" asChild>
                   <a href={generatedImage} download={`nsquare-render-${Date.now()}.png`}>
                     <Download size={18} /> Download AI Render
+                  </a>
+                </Button>
+              )}
+              {meshUrl && (
+                <Button variant="goldOutline" size="lg" asChild>
+                  <a href={meshUrl} download={`nsquare-model-${Date.now()}.glb`}>
+                    <Download size={18} /> Download 3D Model (GLB)
                   </a>
                 </Button>
               )}
