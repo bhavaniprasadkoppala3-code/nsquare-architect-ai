@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from '
 import { Canvas, useFrame, useLoader } from '@react-three/fiber';
 import { OrbitControls, ContactShadows, Environment, Html, useGLTF, Bounds } from '@react-three/drei';
 import * as THREE from 'three';
+import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { RotateCw, Maximize2, Box as BoxIcon } from 'lucide-react';
 
 export interface AIShape {
@@ -44,7 +45,7 @@ function RotatingGroup({ autoRotate, children }: { autoRotate: boolean; children
 function GeneratedMesh({ url, textureUrl, wireframe }: { url: string; textureUrl?: string | null; wireframe: boolean }) {
   const isObj = url.toLowerCase().endsWith('.obj') || url.includes('.obj?');
   // Dynamic-import OBJLoader from three examples
-  const obj = isObj ? useLoader((THREE as any).OBJLoader ?? require('three/examples/jsm/loaders/OBJLoader.js').OBJLoader, url) : null;
+  const obj = isObj ? useLoader(OBJLoader as any, url) : null;
   const gltf = !isObj ? useGLTF(url) : null;
   const texture = textureUrl ? useLoader(THREE.TextureLoader, textureUrl) : null;
   if (texture) texture.colorSpace = THREE.SRGBColorSpace;
