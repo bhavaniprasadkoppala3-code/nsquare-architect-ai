@@ -303,7 +303,17 @@ function Scene({ landscaping, ...props }: Building3DViewerProps & { autoRotate: 
         <meshStandardMaterial color="#7a7060" roughness={0.95} />
       </mesh>
 
-      <Building {...props} landscaping={landscaping} />
+      {props.meshUrl ? (
+        <RotatingGroup autoRotate={props.autoRotate}>
+          <Bounds fit clip observe margin={1.2}>
+            <Suspense fallback={null}>
+              <GeneratedMesh url={props.meshUrl} wireframe={props.wireframe} />
+            </Suspense>
+          </Bounds>
+        </RotatingGroup>
+      ) : (
+        <Building {...props} landscaping={landscaping} />
+      )}
 
       {/* Trees */}
       {landscaping &&
