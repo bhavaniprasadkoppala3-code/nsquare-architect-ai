@@ -32,6 +32,7 @@ export interface Building3DViewerProps {
   aiImageUrl?: string | null;
   aiShape?: AIShape | null;
   meshUrl?: string | null;
+  meshTextureUrl?: string | null;
 }
 
 function RotatingGroup({ autoRotate, children }: { autoRotate: boolean; children: ReactNode }) {
@@ -334,7 +335,7 @@ function Scene({ landscaping, ...props }: Building3DViewerProps & { autoRotate: 
         <RotatingGroup autoRotate={props.autoRotate}>
           <Bounds fit clip observe margin={1.2}>
             <Suspense fallback={null}>
-              <GeneratedMesh url={props.meshUrl} wireframe={props.wireframe} />
+              <GeneratedMesh url={props.meshUrl} textureUrl={props.meshTextureUrl} wireframe={props.wireframe} />
             </Suspense>
           </Bounds>
         </RotatingGroup>
