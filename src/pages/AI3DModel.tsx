@@ -31,12 +31,14 @@ export default function AI3DModelPage() {
   const [progress, setProgress] = useState(0);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
   const [aiShape, setAiShape] = useState<any>(null);
+  const [meshUrl, setMeshUrl] = useState<string | null>(null);
 
   const handleGenerate = async () => {
     setIsProcessing(true);
     setGeneratedImage(null);
     setAiShape(null);
-    const steps = ['Analyzing floor plan...', 'Generating 3D geometry...', 'Applying materials & textures...', 'Reading AI render dimensions...', 'Rendering final model...'];
+    setMeshUrl(null);
+    const steps = ['Analyzing floor plan...', 'Generating 3D geometry...', 'Applying materials & textures...', 'Reconstructing high-fidelity 3D mesh...', 'Rendering final model...'];
     let i = 0;
     const interval = setInterval(() => {
       if (i < steps.length) {
