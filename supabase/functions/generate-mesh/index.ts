@@ -244,7 +244,7 @@ Deno.serve(async (req) => {
     const action = url.searchParams.get('action') ?? (req.method === 'GET' ? 'status' : 'start');
     const headers = authHeaders();
 
-    // ---- STATUS POLL ----
+    // ---- STATUS POLL (mesh generation only — conversion runs via 'convert') ----
     if (action === 'status') {
       const id = url.searchParams.get('id');
       if (!id) return json({ error: 'Missing id' }, 400);
@@ -255,26 +255,63 @@ Deno.serve(async (req) => {
       const obj = outputs.find((u) => u.toLowerCase().endsWith('.obj')) ?? null;
       const mtl = outputs.find((u) => u.toLowerCase().endsWith('.mtl')) ?? null;
       const tex = outputs.find((u) => u.toLowerCase().endsWith('.png') && !u.includes('mv_show')) ?? null;
+      const logs: string = typeof data.logs === 'string' ? data.logs : '';
+      const pctMatch = [...logs.matchAll(/(\d{1,3})%/g)].pop();
+      const progress = pctMatch ? Math.min(100, parseInt(pctMatch[1], 10)) : null;
+      return json({ status: data.status, error: data.error, obj, mtl, tex, progress });
+    }
 
-      let glb: string | null = null;
-      if (data.status === 'succeeded' && obj) {
-        try {
-          const [objRes, texRes] = await Promise.all([
-            fetch(obj),
-            tex ? fetch(tex) : Promise.resolve(null),
-          ]);
-          if (!objRes.ok) throw new Error(`OBJ fetch failed: ${objRes.status}`);
-          const objText = await objRes.text();
-          const texBytes = texRes && texRes.ok ? new Uint8Array(await texRes.arrayBuffer()) : null;
-          const glbBytes = await buildGlb(objText, texBytes);
-          glb = await uploadGlb(glbBytes, headers);
-        } catch (convErr) {
-          console.error('OBJ->GLB conversion failed', convErr);
-          return json({ status: 'failed', error: convErr instanceof Error ? convErr.message : 'GLB conversion failed', obj, mtl, tex });
+    // ---- CONVERT OBJ + TEXTURE -> GLB (staged, reports timings & sizes) ----
+    if (action === 'convert') {
+      const body = await req.json().catch(() => ({}));
+      const objUrl: string | undefined = body.obj;
+      const texUrl: string | undefined = body.tex;
+      if (!objUrl) return json({ error: 'Missing obj url' }, 400);
+
+      const stages: { name: string; ms: number; detail?: Record<string, unknown> }[] = [];
+      const mark = (name: string, ms: number, detail?: Record<string, unknown>) =>
+        stages.push({ name, ms: Math.round(ms), detail });
+
+      try {
+        let t = performance.now();
+        const objRes = await fetch(objUrl);
+        if (!objRes.ok) throw new Error(`OBJ fetch failed: ${objRes.status}`);
+        const objText = await objRes.text();
+        mark('download_obj', performance.now() - t, { bytes: objText.length });
+
+        let texBytes: Uint8Array | null = null;
+        if (texUrl) {
+          t = performance.now();
+          const tr = await fetch(texUrl);
+          if (!tr.ok) throw new Error(`Texture fetch failed: ${tr.status}`);
+          texBytes = new Uint8Array(await tr.arrayBuffer());
+          mark('download_texture', performance.now() - t, { bytes: texBytes.byteLength });
         }
-      }
 
-      return json({ status: data.status, error: data.error, obj, mtl, tex, glb });
+        t = performance.now();
+        const parsed = parseObj(objText);
+        mark('parse_obj', performance.now() - t, {
+          vertices: parsed.positions.length / 3,
+          triangles: parsed.indices.length / 3,
+          hasUVs: parsed.uvs.length > 0,
+        });
+
+        t = performance.now();
+        const glbBytes = await buildGlb(objText, texBytes);
+        mark('build_glb', performance.now() - t, { bytes: glbBytes.byteLength });
+
+        t = performance.now();
+        const glb = await uploadGlb(glbBytes, headers);
+        mark('upload_glb', performance.now() - t);
+
+        return json({ status: 'succeeded', glb, stages });
+      } catch (e) {
+        console.error('convert failed', e);
+        return json(
+          { status: 'failed', error: e instanceof Error ? e.message : 'GLB conversion failed', stages },
+          500,
+        );
+      }
     }
 
     // ---- START ----
