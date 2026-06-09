@@ -307,9 +307,10 @@ export default function AI3DModelPage() {
               )}
               {meshUrl && (
                 <Button variant="goldOutline" size="lg" asChild>
-                  <a href={meshUrl} download={`nsquare-model-${Date.now()}.obj`} target="_blank" rel="noreferrer">
-                    <Download size={18} /> Download 3D Model (OBJ)
+                  <a href={meshUrl} download={`nsquare-model-${Date.now()}.glb`} target="_blank" rel="noreferrer">
+                    <Download size={18} /> Download 3D Model (GLB)
                   </a>
+
                 </Button>
               )}
               <Button variant="goldOutline" size="lg"><Share2 size={18} /> Share with Team</Button>
