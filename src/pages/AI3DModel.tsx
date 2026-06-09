@@ -213,8 +213,8 @@ export default function AI3DModelPage() {
 
         <AnimatePresence>
           {isProcessing && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-background/95 backdrop-blur-md flex items-center justify-center">
-              <div className="text-center space-y-6">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-background/95 backdrop-blur-md flex items-center justify-center px-4">
+              <div className="text-center space-y-6 w-full max-w-md">
                 <div className="w-20 h-20 mx-auto relative">
                   <Box size={40} className="text-primary absolute inset-0 m-auto animate-rotate-slow" style={{ transformStyle: 'preserve-3d' }} />
                 </div>
@@ -222,10 +222,33 @@ export default function AI3DModelPage() {
                 <div className="w-64 h-1 bg-border rounded-full overflow-hidden mx-auto">
                   <motion.div className="h-full bg-primary" animate={{ width: `${progress}%` }} transition={{ duration: 0.5 }} />
                 </div>
+
+                {conversionStages.length > 0 && (
+                  <div className="text-left bg-card/60 border border-border rounded-lg p-4 space-y-2 mt-4">
+                    <p className="text-[10px] tracking-[0.3em] uppercase text-primary font-body mb-1">GLB Conversion Pipeline</p>
+                    {conversionStages.map((stage, idx) => (
+                      <div key={idx} className="flex items-center gap-3 text-sm font-body">
+                        <span className={`inline-flex w-4 h-4 rounded-full items-center justify-center text-[10px] flex-shrink-0 ${
+                          stage.status === 'done' ? 'bg-primary text-background' :
+                          stage.status === 'active' ? 'bg-primary/30 text-primary border border-primary animate-pulse' :
+                          'bg-border text-muted-foreground'
+                        }`}>
+                          {stage.status === 'done' ? '✓' : stage.status === 'active' ? '•' : ''}
+                        </span>
+                        <span className={`flex-1 ${stage.status === 'pending' ? 'text-muted-foreground' : 'text-foreground'}`}>
+                          {stage.name}
+                        </span>
+                        {stage.detail && <span className="text-xs text-muted-foreground">{stage.detail}</span>}
+                        {typeof stage.ms === 'number' && <span className="text-xs text-primary tabular-nums">{stage.ms}ms</span>}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </motion.div>
           )}
         </AnimatePresence>
+
 
         {!showResult ? (
           <div className="space-y-8">
