@@ -72,15 +72,14 @@ export default function AI3DModelPage() {
       const anon = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
       const start = Date.now();
       const maxMs = 10 * 60 * 1000; // 10 min cap
-      let objUrl: string | null = null;
-      let texUrl: string | null = null;
+      let glbUrl: string | null = null;
       while (Date.now() - start < maxMs) {
         await new Promise((r) => setTimeout(r, 5000));
         const r = await fetch(fnUrl, { headers: { apikey: anon, Authorization: `Bearer ${anon}` } });
         const s = await r.json();
         if (s.status === 'succeeded') {
-          objUrl = s.obj;
-          texUrl = s.tex;
+          glbUrl = s.glb;
+          if (!glbUrl) throw new Error('GLB conversion did not return a URL');
           break;
         }
         if (s.status === 'failed' || s.status === 'canceled') {
@@ -89,9 +88,10 @@ export default function AI3DModelPage() {
         const elapsed = Math.min(95, 50 + ((Date.now() - start) / maxMs) * 45);
         setProgress(elapsed);
       }
-      if (!objUrl) throw new Error('InstantMesh timed out');
-      setMeshUrl(objUrl);
-      setMeshTextureUrl(texUrl);
+      if (!glbUrl) throw new Error('InstantMesh timed out');
+      setMeshUrl(glbUrl);
+      setMeshTextureUrl(null);
+
 
       clearInterval(interval);
       setProgress(100);
@@ -307,9 +307,10 @@ export default function AI3DModelPage() {
               )}
               {meshUrl && (
                 <Button variant="goldOutline" size="lg" asChild>
-                  <a href={meshUrl} download={`nsquare-model-${Date.now()}.obj`} target="_blank" rel="noreferrer">
-                    <Download size={18} /> Download 3D Model (OBJ)
+                  <a href={meshUrl} download={`nsquare-model-${Date.now()}.glb`} target="_blank" rel="noreferrer">
+                    <Download size={18} /> Download 3D Model (GLB)
                   </a>
+
                 </Button>
               )}
               <Button variant="goldOutline" size="lg"><Share2 size={18} /> Share with Team</Button>
