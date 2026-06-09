@@ -33,6 +33,27 @@ export default function AI3DModelPage() {
   const [aiShape, setAiShape] = useState<any>(null);
   const [meshUrl, setMeshUrl] = useState<string | null>(null);
   const [meshTextureUrl, setMeshTextureUrl] = useState<string | null>(null);
+  const [conversionStages, setConversionStages] = useState<Array<{ name: string; status: 'pending' | 'active' | 'done'; ms?: number; detail?: string }>>([]);
+
+  const CONVERT_STAGES: Array<{ key: string; label: string }> = [
+    { key: 'download_obj', label: 'Downloading OBJ mesh' },
+    { key: 'download_texture', label: 'Downloading texture map' },
+    { key: 'parse_obj', label: 'Parsing geometry' },
+    { key: 'build_glb', label: 'Packaging GLB binary' },
+    { key: 'upload_glb', label: 'Uploading GLB to CDN' },
+  ];
+
+  const formatStageDetail = (key: string, detail?: Record<string, unknown>) => {
+    if (!detail) return undefined;
+    if (key === 'parse_obj' && typeof detail.triangles === 'number') {
+      return `${(detail.triangles as number).toLocaleString()} tris · ${(detail.vertices as number).toLocaleString()} verts`;
+    }
+    if (typeof detail.bytes === 'number') {
+      const kb = (detail.bytes as number) / 1024;
+      return kb > 1024 ? `${(kb / 1024).toFixed(2)} MB` : `${kb.toFixed(1)} KB`;
+    }
+    return undefined;
+  };
 
   const handleGenerate = async () => {
     setIsProcessing(true);
@@ -40,6 +61,7 @@ export default function AI3DModelPage() {
     setAiShape(null);
     setMeshUrl(null);
     setMeshTextureUrl(null);
+    setConversionStages([]);
     const steps = ['Analyzing floor plan...', 'Generating 3D geometry...', 'Applying materials & textures...', 'Reconstructing high-fidelity 3D mesh...', 'Rendering final model...'];
     let i = 0;
     const interval = setInterval(() => {
@@ -58,7 +80,7 @@ export default function AI3DModelPage() {
       if (data?.error) throw new Error(data.error);
       setGeneratedImage(data.image);
 
-      // High-fidelity mesh via InstantMesh (Replicate). Async start + client-side poll.
+      // Phase 1 — InstantMesh generation (poll for OBJ + texture).
       setProcessingStep('Reconstructing 3D mesh with InstantMesh...');
       const { data: started, error: startErr } = await supabase.functions.invoke('generate-mesh', {
         body: { imageUrl: data.image },
@@ -68,33 +90,101 @@ export default function AI3DModelPage() {
       const predictionId: string | undefined = started?.id;
       if (!predictionId) throw new Error('InstantMesh did not return a prediction id');
 
-      const fnUrl = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/generate-mesh?action=status&id=${predictionId}`;
+      const fnBase = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/generate-mesh`;
       const anon = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      const authHdrs = { apikey: anon, Authorization: `Bearer ${anon}` };
       const start = Date.now();
-      const maxMs = 10 * 60 * 1000; // 10 min cap
-      let glbUrl: string | null = null;
+      const maxMs = 10 * 60 * 1000;
+      let objUrl: string | null = null;
+      let texUrl: string | null = null;
+      clearInterval(interval);
       while (Date.now() - start < maxMs) {
         await new Promise((r) => setTimeout(r, 5000));
-        const r = await fetch(fnUrl, { headers: { apikey: anon, Authorization: `Bearer ${anon}` } });
+        const r = await fetch(`${fnBase}?action=status&id=${predictionId}`, { headers: authHdrs });
         const s = await r.json();
         if (s.status === 'succeeded') {
-          glbUrl = s.glb;
-          if (!glbUrl) throw new Error('GLB conversion did not return a URL');
+          objUrl = s.obj;
+          texUrl = s.tex;
+          if (!objUrl) throw new Error('InstantMesh returned no OBJ');
           break;
         }
         if (s.status === 'failed' || s.status === 'canceled') {
           throw new Error(s.error ?? 'InstantMesh generation failed');
         }
-        const elapsed = Math.min(95, 50 + ((Date.now() - start) / maxMs) * 45);
-        setProgress(elapsed);
+        const pct = typeof s.progress === 'number' ? s.progress : null;
+        if (pct !== null) {
+          setProcessingStep(`InstantMesh sampling — ${pct}%`);
+          setProgress(10 + (pct / 100) * 55);
+        } else {
+          setProcessingStep('InstantMesh sampling…');
+          const elapsed = Math.min(60, 10 + ((Date.now() - start) / maxMs) * 50);
+          setProgress(elapsed);
+        }
       }
-      if (!glbUrl) throw new Error('InstantMesh timed out');
-      setMeshUrl(glbUrl);
+      if (!objUrl) throw new Error('InstantMesh timed out');
+
+      // Phase 2 — server-side OBJ + texture → GLB conversion.
+      setProcessingStep('Converting OBJ + texture to GLB…');
+      setProgress(65);
+      const initialStages = CONVERT_STAGES
+        .filter((s) => s.key !== 'download_texture' || !!texUrl)
+        .map((s, idx) => ({ name: s.label, status: (idx === 0 ? 'active' : 'pending') as 'pending' | 'active' | 'done' }));
+      setConversionStages(initialStages);
+
+      // Drive an in-flight ticker advancing the active stage every ~1.4s so the UI keeps moving.
+      let activeIdx = 0;
+      const stageTicker = setInterval(() => {
+        if (activeIdx < initialStages.length - 1) {
+          activeIdx++;
+          setConversionStages((prev) => prev.map((s, i) => i < activeIdx ? { ...s, status: 'done' } : i === activeIdx ? { ...s, status: 'active' } : s));
+          setProgress((p) => Math.min(94, p + 5));
+          setProcessingStep(initialStages[activeIdx].name + '…');
+        }
+      }, 1400);
+
+      const convertRes = await fetch(`${fnBase}?action=convert`, {
+        method: 'POST',
+        headers: { ...authHdrs, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ obj: objUrl, tex: texUrl }),
+      });
+      clearInterval(stageTicker);
+      const convertJson = await convertRes.json();
+      if (!convertRes.ok || convertJson.status !== 'succeeded' || !convertJson.glb) {
+        // Surface partial stage info if available
+        if (Array.isArray(convertJson.stages)) {
+          setConversionStages(convertJson.stages.map((st: any) => ({
+            name: CONVERT_STAGES.find((c) => c.key === st.name)?.label ?? st.name,
+            status: st.name.endsWith(':error') ? 'pending' : 'done',
+            ms: st.ms,
+            detail: formatStageDetail(st.name, st.detail),
+          })));
+        }
+        throw new Error(convertJson.error ?? 'GLB conversion failed');
+      }
+
+      // Reconcile UI with real server timings.
+      const realStages = (convertJson.stages as Array<{ name: string; ms: number; detail?: Record<string, unknown> }>) ?? [];
+      setConversionStages(
+        CONVERT_STAGES
+          .filter((s) => s.key !== 'download_texture' || !!texUrl)
+          .map((s) => {
+            const match = realStages.find((r) => r.name === s.key);
+            return {
+              name: s.label,
+              status: 'done' as const,
+              ms: match?.ms,
+              detail: formatStageDetail(s.key, match?.detail),
+            };
+          }),
+      );
+
+      setMeshUrl(convertJson.glb);
       setMeshTextureUrl(null);
 
-
-      clearInterval(interval);
       setProgress(100);
+      setProcessingStep('Complete');
+      // Brief pause so the user can read the final stage list before the overlay closes.
+      await new Promise((r) => setTimeout(r, 600));
       setIsProcessing(false);
       setShowResult(true);
     } catch (err) {
@@ -103,6 +193,7 @@ export default function AI3DModelPage() {
       toast.error(err instanceof Error ? err.message : 'Generation failed');
     }
   };
+
 
   return (
     <main>
