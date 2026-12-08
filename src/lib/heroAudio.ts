@@ -10,9 +10,9 @@ const PREF_KEY = 'nsq-sound';
 
 export function getSoundPref(): boolean {
   try {
-    return localStorage.getItem(PREF_KEY) === 'on';
+    return localStorage.getItem(PREF_KEY) !== 'off';
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -163,11 +163,40 @@ class HeroAudio {
     }
   };
 
-  /** Must be called from a user gesture. */
-  async start() {
-    if (!this.ctx) this.setup();
+  private listeners = new Set<(audible: boolean) => void>();
+
+  /** True once the browser is actually letting sound out. */
+  get audible() {
+    return !!this.ctx && this.ctx.state === "running" && this.running;
+  }
+
+  /** Subscribe to audible changes (e.g. browser autoplay block lifted). */
+  onAudibleChange(cb: (audible: boolean) => void) {
+    this.listeners.add(cb);
+    return () => this.listeners.delete(cb);
+  }
+
+  private emit() {
+    const a = this.audible;
+    this.listeners.forEach((cb) => cb(a));
+  }
+
+  /** Retry starting output — call from any user gesture. */
+  unlock() {
+    if (this.ctx && this.running && this.ctx.state !== "running") this.ctx.resume().catch(() => {});
+  }
+
+  /**
+   * Start the soundtrack. Safe to call on page load: if the browser blocks
+   * autoplay the music is scheduled but silent until unlock() runs in a gesture.
+   */
+  start() {
+    if (!this.ctx) {
+      this.setup();
+      this.ctx!.onstatechange = () => this.emit();
+    }
     const ctx = this.ctx!;
-    if (ctx.state === 'suspended') await ctx.resume();
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
     if (this.running) return;
     this.running = true;
     const now = ctx.currentTime;
@@ -177,11 +206,13 @@ class HeroAudio {
     this.nextChordAt = Math.max(this.nextChordAt, now + 0.05);
     this.tick();
     this.timer = window.setInterval(this.tick, 400);
+    this.emit();
   }
 
   stop() {
     if (!this.ctx || !this.running) return;
     this.running = false;
+    this.emit();
     if (this.timer) window.clearInterval(this.timer);
     this.timer = null;
     const now = this.ctx.currentTime;

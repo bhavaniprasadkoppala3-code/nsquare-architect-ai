@@ -77,7 +77,8 @@ export default function VideoHero() {
   const [playing, setPlaying] = useState(false);
   const [active, setActive] = useState(0);
   const [inView, setInView] = useState(true);
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState(() => getSoundPref());
+  const [audible, setAudible] = useState(false);
   const firstRender = useRef(true);
 
   // Pick the clip that fits the screen shape; skip video for reduced motion or data saver.
@@ -132,37 +133,41 @@ export default function VideoHero() {
     heroAudio.transition();
   }, [active]);
 
-  // Music follows the sound toggle and the hero's visibility.
+  // Music is on by default (unless the visitor turned it off) and starts on load.
+  // Browsers may hold it silent until the first interaction — see unlock below.
   useEffect(() => {
-    if (soundOn && inView) heroAudio.start().catch(() => setSoundOn(false));
+    if (soundOn && inView) heroAudio.start();
     else heroAudio.stop();
   }, [soundOn, inView]);
 
   useEffect(() => () => heroAudio.stop(), []);
 
-  // Returning visitors who turned sound on: resume it on their first interaction.
   useEffect(() => {
-    if (!getSoundPref()) return;
-    const resume = (e: Event) => {
-      if ((e.target as Element | null)?.closest?.("[data-sound-toggle]")) return;
-      setSoundOn(true);
-      window.removeEventListener("pointerdown", resume);
-      window.removeEventListener("keydown", resume);
-    };
-    window.addEventListener("pointerdown", resume);
-    window.addEventListener("keydown", resume);
+    const off = heroAudio.onAudibleChange(setAudible);
     return () => {
-      window.removeEventListener('pointerdown', resume);
-      window.removeEventListener('keydown', resume);
+      off();
     };
   }, []);
+  const blocked = soundOn && !audible;
+
+  // Autoplay blocked: let the first tap / click / key press anywhere unlock the music.
+  useEffect(() => {
+    if (!blocked) return;
+    const unlock = () => heroAudio.unlock();
+    const events = ['pointerdown', 'keydown', 'touchend'] as const;
+    events.forEach((ev) => window.addEventListener(ev, unlock, { passive: true }));
+    return () => events.forEach((ev) => window.removeEventListener(ev, unlock));
+  }, [blocked]);
 
   const toggleSound = useCallback(() => {
-    setSoundOn((on) => {
-      setSoundPref(!on);
-      return !on;
-    });
-  }, []);
+    if (soundOn && !heroAudio.audible) {
+      // Visitor clicked "Tap for sound": that click is the gesture we needed.
+      heroAudio.unlock();
+      return;
+    }
+    setSoundPref(!soundOn);
+    setSoundOn(!soundOn);
+  }, [soundOn]);
 
   const goTo = (i: number) => setActive(i);
 
@@ -276,13 +281,13 @@ export default function VideoHero() {
         type="button"
         data-sound-toggle
         onClick={toggleSound}
-        aria-pressed={soundOn}
-        aria-label={soundOn ? 'Turn background music off' : 'Turn background music on'}
-        className="absolute bottom-6 left-4 md:bottom-8 md:left-8 z-10 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-background/50 backdrop-blur-sm px-4 py-2 text-[11px] tracking-[0.2em] uppercase text-primary font-body hover:bg-background/70 transition-colors"
+        aria-pressed={soundOn && !blocked}
+        aria-label={blocked ? 'Play background music' : soundOn ? 'Turn background music off' : 'Turn background music on'}
+        className={`absolute bottom-6 left-4 md:bottom-8 md:left-8 z-10 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-background/50 backdrop-blur-sm px-4 py-2 text-[11px] tracking-[0.2em] uppercase text-primary font-body hover:bg-background/70 transition-colors ${blocked ? 'animate-pulse' : ''}`}
       >
-        {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
-        <span>{soundOn ? 'Sound on' : 'Sound off'}</span>
-        {soundOn && (
+        {soundOn && !blocked ? <Volume2 size={14} /> : <VolumeX size={14} />}
+        <span>{blocked ? 'Tap for sound' : soundOn ? 'Sound on' : 'Sound off'}</span>
+        {soundOn && !blocked && (
           <span className="flex items-end gap-[2px] h-3" aria-hidden="true">
             {[0, 1, 2].map((b) => (
               <span
