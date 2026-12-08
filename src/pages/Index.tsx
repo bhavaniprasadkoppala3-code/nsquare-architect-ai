@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { useRef } from 'react';
-import { Wallet, EyeOff, Receipt, Ruler, FileQuestion, Scale, ArrowRight, Check, MessageCircle, MapPin } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Wallet, EyeOff, Receipt, Ruler, FileQuestion, Scale, ArrowRight, Check, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SectionHeader from '@/components/SectionHeader';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import PageSEO from '@/components/PageSEO';
-import heroImg from '@/assets/hero-home.jpg';
+import VideoHero from '@/components/home/VideoHero';
 import { projects as allProjects } from '@/data/projects';
 import { site, clientBenefits, vendorBenefits } from '@/data/site';
 
@@ -59,85 +58,10 @@ function ScrollRevealDiv({ children, className, delay = 0 }: { children: React.R
 }
 
 export default function HomePage() {
-  const heroRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '30%']);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-
   return (
     <main>
       <PageSEO route="/" />
-      {/* HERO */}
-      <section ref={heroRef} className="relative h-screen overflow-hidden flex items-center justify-center">
-        <motion.div style={{ y: heroY }} className="absolute inset-0">
-          <img src={heroImg} alt="Luxury residential interior designed by NSquare Architecture &amp; Interiors, Hyderabad" className="w-full h-full object-cover" width={1920} height={1080} />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/50 to-background" />
-          {/* Soft dark glow behind the copy for legibility */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,hsl(0_0%_5.1%/0.75)_0%,hsl(0_0%_5.1%/0.35)_60%,transparent_100%)]" />
-        </motion.div>
-        <motion.div style={{ opacity: heroOpacity }} className="relative z-10 text-center px-4 max-w-4xl">
-          <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-background/40 backdrop-blur-sm px-4 py-1.5 text-[10px] sm:text-[11px] md:text-xs tracking-[0.18em] sm:tracking-[0.25em] uppercase text-primary font-body font-medium whitespace-nowrap">
-              <MapPin size={12} className="shrink-0" />
-              <span>Architecture &amp; Interiors · Hyderabad</span>
-            </span>
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="mt-8 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-semibold text-foreground leading-[1.08] tracking-tight [text-shadow:0_2px_24px_hsl(0_0%_0%/0.6)]"
-          >
-            A Reflection of you,
-            <br />
-            <span className="italic text-primary">crafted into spaces.</span>
-          </motion.h1>
-          <motion.div
-            initial={{ opacity: 0, scaleX: 0 }}
-            animate={{ opacity: 1, scaleX: 1 }}
-            transition={{ duration: 0.8, delay: 0.35 }}
-            className="gold-divider max-w-24 mx-auto mt-8"
-          />
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="mt-8 text-base md:text-lg leading-relaxed text-foreground/90 font-body font-light max-w-xl mx-auto [text-shadow:0_1px_12px_hsl(0_0%_0%/0.7)]"
-          >
-            Changing your home style to something new is always an exciting adventure. After all, every aspect of your home is a reflection of you.
-            <span className="block mt-3 font-display italic text-xl md:text-2xl text-primary/95">
-              Every corner tells your story. Let's design your next chapter.
-            </span>
-          </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-            className="mt-10 flex flex-col sm:flex-row gap-4 justify-center"
-          >
-            <Link to="/contact">
-              <Button variant="gold" size="lg" className="text-base px-8">
-                Book Free Consultation <ArrowRight size={18} />
-              </Button>
-            </Link>
-            <Link to="/portfolio">
-              <Button variant="goldOutline" size="lg" className="text-base px-8">
-                See Our Work
-              </Button>
-            </Link>
-          </motion.div>
-        </motion.div>
-        {/* Scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
-        >
-          <span className="text-xs text-muted-foreground tracking-widest uppercase">Scroll</span>
-          <div className="w-px h-8 bg-gradient-to-b from-primary to-transparent" />
-        </motion.div>
-      </section>
+      <VideoHero />
 
       {/* STATS */}
       <section className="border-y border-border bg-card">
