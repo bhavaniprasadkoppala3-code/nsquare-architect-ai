@@ -17,4 +17,4 @@ Disallow: /renderer/
 Disallow: /node_modules/
 Disallow: /.env
 
-Sitemap: https://nsquare-architect-ai.lovable.app/sitemap.xml
+Sitemap: https://nsqa.in/sitemap.xml

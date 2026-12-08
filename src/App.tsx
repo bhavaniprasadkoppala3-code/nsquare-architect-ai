@@ -12,13 +12,7 @@ import CookieConsent from "@/components/CookieConsent";
 import ScrollToTop from "@/components/ScrollToTop";
 
 const Index = lazy(() => import("./pages/Index"));
-const AIRedesign = lazy(() => import("./pages/AIRedesign"));
-const AI3DModel = lazy(() => import("./pages/AI3DModel"));
-const AIStyleGenerator = lazy(() => import("./pages/AIStyleGenerator"));
-const AIARExperience = lazy(() => import("./pages/AIARExperience"));
-const AIVRExperience = lazy(() => import("./pages/AIVRExperience"));
-const Consultation = lazy(() => import("./pages/Consultation"));
-const VendorQuotes = lazy(() => import("./pages/VendorQuotes"));
+const Process = lazy(() => import("./pages/Process"));
 const Portfolio = lazy(() => import("./pages/Portfolio"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
@@ -30,7 +24,7 @@ function PageLoader() {
   return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="text-center">
-        <div className="text-3xl font-display font-bold text-primary mb-2">N²</div>
+        <img src="/images/brand/mark.webp" alt="NSquare" className="h-12 w-auto mx-auto mb-2" />
         <div className="w-8 h-px bg-primary mx-auto animate-gold-pulse" />
       </div>
     </div>
@@ -51,13 +45,7 @@ function AnimatedRoutes() {
         <Suspense fallback={<PageLoader />}>
           <Routes location={location}>
             <Route path="/" element={<Index />} />
-            <Route path="/ai-redesign" element={<AIRedesign />} />
-            <Route path="/ai-3d-model" element={<AI3DModel />} />
-            <Route path="/ai-style-generator" element={<AIStyleGenerator />} />
-            <Route path="/ai-ar-experience" element={<AIARExperience />} />
-            <Route path="/ai-vr-experience" element={<AIVRExperience />} />
-            <Route path="/consultation" element={<Consultation />} />
-            <Route path="/vendor-quotes" element={<VendorQuotes />} />
+            <Route path="/process" element={<Process />} />
             <Route path="/portfolio" element={<Portfolio />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />

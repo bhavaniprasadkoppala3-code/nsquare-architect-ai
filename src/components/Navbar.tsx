@@ -7,13 +7,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 
 const navLinks = [
   { label: 'Home', path: '/' },
-  { label: 'Portfolio', path: '/portfolio' },
-  { label: 'AI Redesign', path: '/ai-redesign' },
-  { label: 'AI 3D Model', path: '/ai-3d-model' },
-  { label: 'AI Style', path: '/ai-style-generator' },
-  { label: 'AR Experience', path: '/ai-ar-experience' },
-  { label: 'VR Walkthrough', path: '/ai-vr-experience' },
-  { label: 'Consultation', path: '/consultation' },
+  { label: 'Work', path: '/portfolio' },
+  { label: 'Process', path: '/process' },
   { label: 'About', path: '/about' },
   { label: 'Contact', path: '/contact' },
 ];
@@ -39,11 +34,9 @@ export default function Navbar() {
         <div className="container mx-auto flex items-center justify-between h-20 px-4 lg:px-8">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 group">
-            <span className="text-2xl font-display font-bold text-primary transition-all duration-300 group-hover:drop-shadow-[0_0_8px_hsl(43_50%_54.1%/0.5)]">
-              N²
-            </span>
+            <img src="/images/brand/mark.webp" alt="NSquare Architecture & Interiors logo" className="h-9 w-auto transition-all duration-300 group-hover:drop-shadow-[0_0_8px_hsl(43_50%_54.1%/0.5)]" />
             <span className="hidden sm:block text-sm font-body text-foreground/80 tracking-widest uppercase">
-              Nsquare
+              NSquare
             </span>
           </Link>
 
@@ -67,8 +60,8 @@ export default function Navbar() {
 
           {/* CTA + Mobile Toggle */}
           <div className="flex items-center gap-3">
-            <Link to="/vendor-quotes" className="hidden lg:block">
-              <Button variant="gold" size="sm">Get Quote</Button>
+            <Link to="/contact" className="hidden lg:block">
+              <Button variant="gold" size="sm">Book Consultation</Button>
             </Link>
             <button
               className="lg:hidden text-foreground p-2"
@@ -109,8 +102,8 @@ export default function Navbar() {
                   </Link>
                 </motion.div>
               ))}
-              <Link to="/vendor-quotes" className="mt-4">
-                <Button variant="gold" className="w-full">Get Quote</Button>
+              <Link to="/contact" className="mt-4">
+                <Button variant="gold" className="w-full">Book Consultation</Button>
               </Link>
             </div>
           </motion.div>

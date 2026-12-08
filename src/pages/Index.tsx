@@ -1,64 +1,46 @@
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
-import { Building2, Palette, Sparkles, MessagesSquare, ArrowRight, Star, ChevronRight } from 'lucide-react';
+import { Wallet, EyeOff, Receipt, Ruler, FileQuestion, Scale, ArrowRight, Check, MessageCircle, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SectionHeader from '@/components/SectionHeader';
-import AIBadge from '@/components/AIBadge';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import PageSEO from '@/components/PageSEO';
 import heroImg from '@/assets/hero-home.jpg';
-import project1 from '@/assets/project-1.jpg';
-import project2 from '@/assets/project-2.jpg';
-import project3 from '@/assets/project-3.jpg';
-import project4 from '@/assets/project-4.jpg';
-import project5 from '@/assets/project-5.jpg';
-import project6 from '@/assets/project-6.jpg';
+import { projects as allProjects } from '@/data/projects';
+import { site, clientBenefits, vendorBenefits } from '@/data/site';
 
 const stats = [
-  { value: '200+', label: 'Projects' },
-  { value: '15', label: 'Years Experience' },
-  { value: '50+', label: 'Awards' },
-  { value: 'AI', label: 'Powered Design' },
+  { value: '10+', label: 'Years of practical industry experience' },
+  { value: '15%', label: 'Transparent professional consultation fee' },
+  { value: 'Direct', label: 'Supplier & labour payments — invoices in your name' },
+  { value: '3 States', label: 'Telangana, Andhra Pradesh & Karnataka' },
 ];
 
-const services = [
-  { icon: Building2, title: 'Architecture', desc: 'Visionary structures that redefine skylines and spaces.' },
-  { icon: Palette, title: 'Interiors', desc: 'Curated interiors that blend luxury with livability.' },
-  { icon: Sparkles, title: 'AI Design', desc: 'AI-powered tools that visualize your dream spaces instantly.' },
-  { icon: MessagesSquare, title: 'Consultation', desc: 'Expert guidance from concept to completion.' },
+const problems = [
+  { icon: Wallet, title: 'High advance payments', desc: '10% to start design, then 50–60% for production, then more before delivery — almost 90% paid before you see the finished work.' },
+  { icon: EyeOff, title: 'Limited cost visibility', desc: 'Vendor margins, material mark-ups and actual costs are rarely disclosed. You pay a package price, not a transparent breakdown.' },
+  { icon: Receipt, title: 'Unexpected expenses', desc: "Scope changes, measurement errors and uncoordinated vendors create additional costs that weren't in the original quote." },
+  { icon: Ruler, title: 'Incorrect measurements', desc: "Furniture that doesn't fit, production errors, material wastage and installation delays all trace back to site-measurement problems." },
+  { icon: FileQuestion, title: 'Unclear specifications', desc: 'Incomplete drawings and ambiguous instructions lead to confusion for vendors, rework on site and avoidable quality issues.' },
+  { icon: Scale, title: 'Reduced budget control', desc: 'When payments flow through one intermediary, clients lose visibility over where their money is actually going.' },
 ];
 
-const aiTools = [
-  { title: 'AI Room Redesign', desc: 'Upload a photo, choose a style, and watch AI transform your space.', path: '/ai-redesign' },
-  { title: 'AI 3D Model', desc: 'Turn floor plans into stunning 3D models instantly.', path: '/ai-3d-model' },
-  { title: 'AI Style Generator', desc: 'Describe your dream room and let AI design it for you.', path: '/ai-style-generator' },
-  { title: 'AR Experience', desc: 'Visualize furniture in your real space with augmented reality.', path: '/ai-ar-experience' },
-  { title: 'VR Walkthrough', desc: 'Step inside your future space with immersive VR tours.', path: '/ai-vr-experience' },
-  { title: 'Vendor Quotes', desc: 'Get competitive quotes from our curated vendor network.', path: '/vendor-quotes' },
-];
-
-const projects = [
-  { img: project1, name: 'The Glass Villa', category: 'Residential', span: 'row-span-2' },
-  { img: project2, name: 'Noir Kitchen', category: 'Interior', span: '' },
-  { img: project3, name: 'Grand Hyatt Lobby', category: 'Hospitality', span: '' },
-  { img: project4, name: 'Zen Bedroom', category: 'Interior', span: 'row-span-2' },
-  { img: project5, name: 'TechHub Office', category: 'Commercial', span: '' },
-  { img: project6, name: 'Marble Spa Bath', category: 'Interior', span: '' },
-];
+const featured = ['asbl-hyderabad', 'prestige-estates-villa-hyderabad', 'eden-vistas-villa', 'aparna-one-manikonda', 'ace-casa-blanca-gandipet', 'prestige-high-fields'];
+const spans = ['row-span-2', '', '', 'row-span-2', '', ''];
+const projects = featured
+  .map((slug) => allProjects.find((p) => p.slug === slug)!)
+  .map((p, i) => ({ img: p.images[0].src, name: p.name, category: p.location, span: spans[i] }));
 
 const processSteps = [
-  { step: '01', title: 'Discovery', desc: 'Understanding your vision, requirements, and aspirations.' },
-  { step: '02', title: 'Concept', desc: 'Creating initial design concepts and mood boards.' },
-  { step: '03', title: 'AI Design', desc: 'Leveraging AI to visualize and refine concepts in real-time.' },
-  { step: '04', title: 'Review', desc: 'Collaborative review and refinement with your feedback.' },
-  { step: '05', title: 'Execution', desc: 'Bringing the design to life with meticulous attention to detail.' },
+  { step: '01', title: 'Understand', desc: 'We begin with your lifestyle, requirements, design preferences and available budget, followed by a detailed site study and measurement review.' },
+  { step: '02', title: 'Define', desc: 'Furniture layouts, 3D visualizations, working drawings, production details, specifications and up to three material options turn ideas into clear instructions.' },
+  { step: '03', title: 'Execute', desc: 'We coordinate procurement planning, vendors, on-site activity, quality inspections and progress monitoring through final handover.' },
 ];
 
-const testimonials = [
-  { name: 'Priya Sharma', role: 'Homeowner, Jubilee Hills', quote: 'Nsquare transformed our home into a living masterpiece. The AI tools let us visualize everything before construction even began.', rating: 5 },
-  { name: 'Rajesh Iyer', role: 'CEO, TechHub India', quote: 'Their commercial design expertise combined with AI visualization saved us months of back-and-forth. Outstanding work.', rating: 5 },
-  { name: 'Ananya Reddy', role: 'Interior Design Enthusiast', quote: 'The AI room redesign tool is incredible. I redesigned my entire apartment in an afternoon. Highly recommend!', rating: 5 },
+const clarity = [
+  { title: 'For the client', items: clientBenefits },
+  { title: 'For the vendor', items: vendorBenefits },
 ];
 
 function ScrollRevealDiv({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
@@ -84,16 +66,18 @@ export default function HomePage() {
 
   return (
     <main>
-      <PageSEO title="Nsquare Architecture & Interior Design Studio | AI Visual Design Hyderabad" description="Nsquare is a premium architecture and interior design studio in Hyderabad offering AI-powered visual design, 3D visualization, AR/VR walkthroughs, and luxury interiors." />
+      <PageSEO title="Residential Interior Design & Execution, Hyderabad — NSquare" description="NSquare Architecture & Interiors — residential interior consultation and execution management. Head office in Hyderabad, serving Telangana, Andhra Pradesh & Karnataka." />
       {/* HERO */}
       <section ref={heroRef} className="relative h-screen overflow-hidden flex items-center justify-center">
         <motion.div style={{ y: heroY }} className="absolute inset-0">
-          <img src={heroImg} alt="Luxury architectural interior" className="w-full h-full object-cover" width={1920} height={1080} />
+          <img src={heroImg} alt="Luxury residential interior" className="w-full h-full object-cover" width={1920} height={1080} />
           <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/50 to-background" />
         </motion.div>
         <motion.div style={{ opacity: heroOpacity }} className="relative z-10 text-center px-4 max-w-4xl">
           <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-            <AIBadge />
+            <span className="inline-flex items-center gap-1.5 text-xs tracking-[0.2em] uppercase text-primary font-body">
+              <MapPin size={12} /> {site.regions.join(' · ')}
+            </span>
           </motion.div>
           <motion.h1
             initial={{ opacity: 0, y: 40 }}
@@ -101,9 +85,9 @@ export default function HomePage() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="mt-6 text-5xl md:text-7xl lg:text-8xl font-display font-semibold text-foreground leading-[1.1]"
           >
-            Designing Spaces.
+            A Reflection of you,
             <br />
-            <span className="text-primary">Engineering Dreams.</span>
+            <span className="text-primary">crafted into spaces.</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 30 }}
@@ -111,7 +95,7 @@ export default function HomePage() {
             transition={{ duration: 0.8, delay: 0.4 }}
             className="mt-6 text-lg md:text-xl text-muted-foreground font-body max-w-2xl mx-auto"
           >
-            Where architecture meets artificial intelligence.
+            Changing your home style to something new is always an exciting adventure. After all, every aspect of your home is a reflection of you. Every corner tells your story. Let's design your next chapter.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -119,14 +103,14 @@ export default function HomePage() {
             transition={{ duration: 0.8, delay: 0.6 }}
             className="mt-10 flex flex-col sm:flex-row gap-4 justify-center"
           >
-            <Link to="/portfolio">
+            <Link to="/contact">
               <Button variant="gold" size="lg" className="text-base px-8">
-                Explore Our Work <ArrowRight size={18} />
+                Book Free Consultation <ArrowRight size={18} />
               </Button>
             </Link>
-            <Link to="/ai-redesign">
+            <Link to="/portfolio">
               <Button variant="goldOutline" size="lg" className="text-base px-8">
-                Try AI Room Design <Sparkles size={18} />
+                See Our Work
               </Button>
             </Link>
           </motion.div>
@@ -146,6 +130,7 @@ export default function HomePage() {
       {/* STATS */}
       <section className="border-y border-border bg-card">
         <div className="container mx-auto px-4 py-8">
+          <p className="text-center section-eyebrow mb-6">Trust of many customers, here's why</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {stats.map((stat, i) => (
               <ScrollRevealDiv key={stat.label} delay={i * 0.1} className="text-center">
@@ -157,14 +142,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* WHAT WE DO */}
+      {/* THE PROBLEM */}
       <section className="py-24 md:py-32">
         <div className="container mx-auto px-4">
-          <SectionHeader eyebrow="Our Services" title="What We Do" subtitle="From concept to creation, we craft spaces that inspire and transform." />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {services.map((s, i) => (
-              <ScrollRevealDiv key={s.title} delay={i * 0.1}>
-                <div className="group p-8 bg-card border border-border rounded-lg hover:border-primary/30 transition-all duration-500 hover:-translate-y-1">
+          <SectionHeader
+            eyebrow="Before you sign anything"
+            title="Is your interior investment truly transparent?"
+            subtitle="In the standard turnkey model, you may pay up to 90% of the project value before delivery — with limited visibility into actual material costs, vendor margins and work progress."
+          />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {problems.map((s, i) => (
+              <ScrollRevealDiv key={s.title} delay={i * 0.08}>
+                <div className="group p-8 bg-card border border-border rounded-lg hover:border-primary/30 transition-all duration-500 hover:-translate-y-1 h-full">
                   <s.icon size={32} className="text-primary mb-6" />
                   <h3 className="text-xl font-display font-semibold text-foreground mb-3">{s.title}</h3>
                   <p className="text-sm text-muted-foreground font-body leading-relaxed">{s.desc}</p>
@@ -172,30 +161,13 @@ export default function HomePage() {
               </ScrollRevealDiv>
             ))}
           </div>
-        </div>
-      </section>
-
-      <div className="gold-divider" />
-
-      {/* AI TOOLS */}
-      <section className="py-24 md:py-32">
-        <div className="container mx-auto px-4">
-          <SectionHeader eyebrow="Innovation" title="AI-Powered Features" subtitle="Cutting-edge AI tools that bring your design vision to life." />
-          <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide">
-            {aiTools.map((tool, i) => (
-              <ScrollRevealDiv key={tool.title} delay={i * 0.1} className="min-w-[300px] md:min-w-[350px] snap-start">
-                <Link to={tool.path}>
-                  <div className="group p-8 bg-card border border-border rounded-lg hover:border-primary/30 transition-all duration-500 hover:-translate-y-1 h-full">
-                    <AIBadge />
-                    <h3 className="text-xl font-display font-semibold text-foreground mt-4 mb-3">{tool.title}</h3>
-                    <p className="text-sm text-muted-foreground font-body mb-4">{tool.desc}</p>
-                    <span className="text-primary text-sm font-body flex items-center gap-1 group-hover:gap-2 transition-all">
-                      Try Now <ChevronRight size={14} />
-                    </span>
-                  </div>
-                </Link>
-              </ScrollRevealDiv>
-            ))}
+          <div className="text-center mt-12">
+            <p className="text-muted-foreground font-body mb-6">The NSquare process was built to solve exactly this.</p>
+            <Link to="/process">
+              <Button variant="goldOutline" size="lg">
+                See How It Works <ArrowRight size={18} />
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
@@ -205,16 +177,18 @@ export default function HomePage() {
       {/* FEATURED PROJECTS */}
       <section className="py-24 md:py-32">
         <div className="container mx-auto px-4">
-          <SectionHeader eyebrow="Portfolio" title="Featured Projects" />
+          <SectionHeader eyebrow="Portfolio" title="Spaces We've Built" />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 auto-rows-[250px]">
             {projects.map((p, i) => (
               <ScrollRevealDiv key={p.name} delay={i * 0.08} className={`group relative overflow-hidden rounded-lg cursor-pointer ${p.span}`}>
-                <img src={p.img} alt={p.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <div className="absolute bottom-0 left-0 right-0 p-6 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500">
-                  <span className="text-xs text-primary tracking-wider uppercase font-body">{p.category}</span>
-                  <h3 className="text-xl font-display font-semibold text-foreground">{p.name}</h3>
-                </div>
+                <Link to="/portfolio" className="block w-full h-full">
+                  <img src={p.img} alt={p.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div className="absolute bottom-0 left-0 right-0 p-6 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500">
+                    <span className="text-xs text-primary tracking-wider uppercase font-body">{p.category}</span>
+                    <h3 className="text-xl font-display font-semibold text-foreground">{p.name}</h3>
+                  </div>
+                </Link>
               </ScrollRevealDiv>
             ))}
           </div>
@@ -233,7 +207,11 @@ export default function HomePage() {
       {/* OUR PROCESS */}
       <section className="py-24 md:py-32">
         <div className="container mx-auto px-4">
-          <SectionHeader eyebrow="How We Work" title="Our Process" />
+          <SectionHeader
+            eyebrow="How We Work"
+            title="From first measurements to final handover"
+            subtitle="The objective is simple: make every requirement clear to the client and every instruction clear to the vendor."
+          />
           <div className="max-w-2xl mx-auto space-y-0">
             {processSteps.map((ps, i) => (
               <ScrollRevealDiv key={ps.step} delay={i * 0.1} className="relative flex gap-6 pb-12 last:pb-0">
@@ -251,29 +229,35 @@ export default function HomePage() {
               </ScrollRevealDiv>
             ))}
           </div>
+          <ScrollRevealDiv className="max-w-2xl mx-auto mt-12 p-8 bg-card border border-border rounded-lg text-center">
+            <p className="section-eyebrow mb-3">The NSquare model</p>
+            <h3 className="text-2xl md:text-3xl font-display font-semibold text-foreground mb-3">A disclosed 15% professional fee.</h3>
+            <p className="text-sm text-muted-foreground font-body leading-relaxed">
+              The fee is calculated on approved material and labour cost. Approved suppliers and labour are paid directly by the client, with invoices in the client's name wherever applicable — keeping the budget visible. Potential savings of 15–20% vs conventional turnkey models.
+            </p>
+          </ScrollRevealDiv>
         </div>
       </section>
 
       <div className="gold-divider" />
 
-      {/* TESTIMONIALS */}
+      {/* CLARITY ON BOTH SIDES */}
       <section className="py-24 md:py-32">
         <div className="container mx-auto px-4">
-          <SectionHeader eyebrow="Testimonials" title="Client Stories" />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {testimonials.map((t, i) => (
-              <ScrollRevealDiv key={t.name} delay={i * 0.1}>
-                <div className="p-8 bg-card border border-border rounded-lg">
-                  <div className="flex gap-1 mb-4">
-                    {Array.from({ length: t.rating }).map((_, j) => (
-                      <Star key={j} size={14} className="fill-primary text-primary" />
+          <SectionHeader eyebrow="The working principle" title="Clarity on Both Sides" subtitle="When both the client and the vendor have clarity, execution becomes more organised and disputes are reduced." />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {clarity.map((c, i) => (
+              <ScrollRevealDiv key={c.title} delay={i * 0.1}>
+                <div className="p-8 bg-card border border-border rounded-lg h-full">
+                  <h3 className="font-display text-2xl font-semibold text-foreground mb-6">{c.title}</h3>
+                  <ul className="space-y-4">
+                    {c.items.map((item) => (
+                      <li key={item} className="flex gap-3 text-sm text-foreground/90 font-body leading-relaxed">
+                        <Check size={16} className="text-primary shrink-0 mt-0.5" />
+                        {item}
+                      </li>
                     ))}
-                  </div>
-                  <p className="text-foreground/90 font-body text-sm leading-relaxed italic mb-6">"{t.quote}"</p>
-                  <div>
-                    <p className="font-display font-semibold text-foreground">{t.name}</p>
-                    <p className="text-xs text-muted-foreground font-body">{t.role}</p>
-                  </div>
+                  </ul>
                 </div>
               </ScrollRevealDiv>
             ))}
@@ -290,20 +274,20 @@ export default function HomePage() {
             <div className="relative overflow-hidden rounded-2xl bg-card border border-border p-12 md:p-20 text-center">
               <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/5" />
               <div className="relative z-10">
-                <p className="section-eyebrow mb-4">Get Started</p>
+                <p className="section-eyebrow mb-4">Start a conversation</p>
                 <h2 className="text-3xl md:text-5xl font-display font-semibold text-foreground mb-4">
-                  Ready to Transform Your Space?
+                  Let's bring your home into focus
                 </h2>
                 <p className="text-muted-foreground font-body mb-8 max-w-lg mx-auto">
-                  Get a free quote from our curated vendor network or book a consultation with our expert team.
+                  Tell us about your space and requirements. We serve clients across Telangana, Andhra Pradesh, and Karnataka — head office in Hyderabad.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Link to="/vendor-quotes">
-                    <Button variant="gold" size="lg">Get a Quote</Button>
+                  <Link to="/contact">
+                    <Button variant="gold" size="lg">Send an Enquiry</Button>
                   </Link>
-                  <Link to="/consultation">
-                    <Button variant="goldOutline" size="lg">Book Consultation</Button>
-                  </Link>
+                  <a href={site.whatsapp} target="_blank" rel="noopener noreferrer">
+                    <Button variant="goldOutline" size="lg"><MessageCircle size={18} /> Chat on WhatsApp</Button>
+                  </a>
                 </div>
               </div>
             </div>

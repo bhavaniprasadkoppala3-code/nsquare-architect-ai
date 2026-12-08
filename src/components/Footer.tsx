@@ -1,20 +1,14 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin, Clock } from 'lucide-react';
+import { site } from '@/data/site';
 
 const footerLinks = {
-  'Quick Links': [
-    { label: 'Portfolio', path: '/portfolio' },
-    { label: 'About Us', path: '/about' },
-    { label: 'Consultation', path: '/consultation' },
+  Site: [
+    { label: 'Home', path: '/' },
+    { label: 'Projects', path: '/portfolio' },
+    { label: 'Process', path: '/process' },
+    { label: 'About', path: '/about' },
     { label: 'Contact', path: '/contact' },
-  ],
-  'AI Tools': [
-    { label: 'AI Room Redesign', path: '/ai-redesign' },
-    { label: 'AI 3D Model', path: '/ai-3d-model' },
-    { label: 'AI Style Generator', path: '/ai-style-generator' },
-    { label: 'AR Experience', path: '/ai-ar-experience' },
-    { label: 'VR Walkthrough', path: '/ai-vr-experience' },
-    { label: 'Vendor Quotes', path: '/vendor-quotes' },
   ],
 };
 
@@ -24,19 +18,23 @@ export default function Footer() {
       <div className="container mx-auto px-4 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
           {/* Brand */}
-          <div className="space-y-4">
+          <div className="space-y-4 lg:col-span-2">
             <Link to="/" className="inline-block">
-              <span className="text-3xl font-display font-bold text-primary">N²</span>
+              <img src="/images/brand/mark.webp" alt="NSquare Architecture & Interiors logo" className="h-12 w-auto" />
             </Link>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Where architecture meets artificial intelligence. Crafting luxury spaces with cutting-edge technology.
+            <p className="text-lg text-foreground/80 font-display">{site.name}</p>
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
+              {site.tagline}
+              <br />
+              {site.region}
             </p>
             <div className="flex gap-4 pt-2">
-              {['Twitter', 'Instagram', 'LinkedIn'].map((s) => (
-                <a key={s} href="#" className="text-xs text-muted-foreground hover:text-primary transition-colors tracking-wider uppercase">
-                  {s}
-                </a>
-              ))}
+              <a href={site.instagram} target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-primary transition-colors tracking-wider uppercase">
+                Instagram
+              </a>
+              <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-primary transition-colors tracking-wider uppercase">
+                WhatsApp
+              </a>
             </div>
           </div>
 
@@ -62,15 +60,19 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li className="flex items-start gap-2">
                 <MapPin size={14} className="mt-1 text-primary shrink-0" />
-                <span>Banjara Hills, Hyderabad, Telangana 500034, India</span>
+                <span>{site.address.join(', ')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <Phone size={14} className="text-primary shrink-0" />
-                <span>+91 40 1234 5678</span>
+                <a href={site.phoneHref} className="hover:text-foreground transition-colors">{site.phone}</a>
               </li>
               <li className="flex items-center gap-2">
                 <Mail size={14} className="text-primary shrink-0" />
-                <span>hello@nsquare.design</span>
+                <a href={`mailto:${site.email}`} className="hover:text-foreground transition-colors">{site.email}</a>
+              </li>
+              <li className="flex items-center gap-2">
+                <Clock size={14} className="text-primary shrink-0" />
+                <span>{site.hours}</span>
               </li>
             </ul>
           </div>
@@ -79,11 +81,8 @@ export default function Footer() {
         <div className="gold-divider mt-12 mb-8" />
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} Nsquare Architecture & Interiors. All rights reserved.</p>
-          <div className="flex gap-6">
-            <a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-foreground transition-colors">Terms of Service</a>
-          </div>
+          <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
+          <p>{site.regions.join(' · ')}</p>
         </div>
       </div>
     </footer>
