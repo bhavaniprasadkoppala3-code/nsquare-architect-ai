@@ -1,3 +1,3 @@
-# Welcome to your Lovable project
+# NSquare Architecture & Interiors — website
 
 TODO: Document your project here
