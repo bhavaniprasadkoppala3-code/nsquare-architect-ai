@@ -31,9 +31,6 @@ jobs:
       - name: Build
         run: npm run build
 
-      # Single-page app: serve index.html for deep links like /portfolio
-      - name: SPA fallback
-
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
