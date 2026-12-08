@@ -219,7 +219,7 @@ export default function VideoHero() {
               <h1 className={`mt-8 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-semibold text-foreground leading-[1.08] tracking-tight ${textShadow}`}>
                 A Reflection of you,
                 <br />
-                <span className="italic text-primary">crafted into spaces.</span>
+                <span className="text-gold-shimmer font-bold tracking-[0.01em]">crafted into spaces.</span>
               </h1>
               <div className="gold-divider max-w-24 mx-auto mt-8" />
               <p className="mt-8 text-base md:text-lg leading-relaxed text-foreground/90 font-body font-light max-w-xl mx-auto [text-shadow:0_1px_12px_hsl(0_0%_0%/0.7)]">
