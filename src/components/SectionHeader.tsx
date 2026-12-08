@@ -2,13 +2,14 @@ import { motion } from 'framer-motion';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 interface SectionHeaderProps {
+  as?: "h1" | "h2";
   eyebrow: string;
   title: string;
   subtitle?: string;
   align?: 'left' | 'center';
 }
 
-export default function SectionHeader({ eyebrow, title, subtitle, align = 'center' }: SectionHeaderProps) {
+export default function SectionHeader({ eyebrow, title, subtitle, align = 'center', as: Heading = 'h2' }: SectionHeaderProps) {
   const { ref, isVisible } = useScrollReveal();
 
   return (
@@ -20,7 +21,7 @@ export default function SectionHeader({ eyebrow, title, subtitle, align = 'cente
       className={`mb-12 md:mb-16 ${align === 'center' ? 'text-center' : 'text-left'}`}
     >
       <p className="section-eyebrow mb-3">{eyebrow}</p>
-      <h2 className="text-3xl md:text-5xl lg:text-6xl font-display font-semibold text-foreground leading-tight">{title}</h2>
+      <Heading className="text-3xl md:text-5xl lg:text-6xl font-display font-semibold text-foreground leading-tight">{title}</Heading>
       {subtitle && (
         <p className="mt-4 text-muted-foreground max-w-2xl mx-auto text-base md:text-lg font-body">
           {subtitle}

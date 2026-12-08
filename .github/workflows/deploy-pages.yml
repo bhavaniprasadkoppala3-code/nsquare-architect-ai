@@ -33,7 +33,6 @@ jobs:
 
       # Single-page app: serve index.html for deep links like /portfolio
       - name: SPA fallback
-        run: cp dist/index.html dist/404.html
 
       - uses: actions/upload-pages-artifact@v3
         with:

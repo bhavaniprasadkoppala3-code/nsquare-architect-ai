@@ -1,0 +1,41 @@
+{
+  "siteUrl": "https://nsquarevisualstudio.com",
+  "siteName": "NSquare Architecture & Interiors",
+  "routes": {
+    "/": {
+      "title": "Interior Designers & Architects in Hyderabad | NSquare",
+      "description": "NSquare Architecture & Interiors — interior designers and architects in Hyderabad for apartments, villas and homes. Design, 3D visualisation and execution with a transparent 15% fee.",
+      "h1": "Interior Designers & Architects in Hyderabad",
+      "intro": "NSquare Architecture & Interiors designs and manages residential interiors for apartments, villas and independent houses across Hyderabad, Telangana, Andhra Pradesh and Karnataka — from site measurement, 3D visualisation and working drawings to execution management and handover, with a disclosed 15% professional fee.",
+      "breadcrumb": "Home"
+    },
+    "/portfolio": {
+      "title": "Interior Design Portfolio — Apartments & Villas, Hyderabad | NSquare",
+      "description": "Executed residential interior projects by NSquare Architecture & Interiors across Hyderabad and Bengaluru — apartments, villas and studios at ASBL, Prestige, Aparna and more.",
+      "h1": "Interior Design Portfolio — Homes We've Built",
+      "intro": "An honest studio portfolio of executed apartment, villa and studio interiors across Hyderabad, Telangana, Andhra Pradesh and Karnataka.",
+      "breadcrumb": "Portfolio"
+    },
+    "/process": {
+      "title": "Interior Design Process & Transparent 15% Fee | NSquare Hyderabad",
+      "description": "NSquare's six-stage residential interior design process — from first measurements to final handover — with a disclosed 15% professional fee and direct supplier and labour payments.",
+      "h1": "Our Interior Design & Execution Process",
+      "intro": "From first measurements to final handover: understand, define and execute — six documented stages with a disclosed 15% professional fee and direct payments to suppliers and skilled labour.",
+      "breadcrumb": "Process"
+    },
+    "/about": {
+      "title": "About NSquare — Architects & Interior Designers, Hyderabad",
+      "description": "Meet NSquare Architecture & Interiors, Hyderabad — led by principal architect Nikhila Gupta and managing partner S.S. Naga Nandan, with 10+ years of residential design and execution experience.",
+      "h1": "About NSquare Architecture & Interiors",
+      "intro": "NSquare's consultation model was developed from 10+ years of practical work across site measurement, design development, furniture production, installation, quality inspection and handover.",
+      "breadcrumb": "About"
+    },
+    "/contact": {
+      "title": "Contact NSquare — Interior Designers in Hyderabad | +91 81210 96222",
+      "description": "Talk to NSquare Architecture & Interiors, Workflo Hitex Bizness Square, Hyderabad 500081. Call +91 81210 96222 or email nsquare@nsqa.in — open 7 days a week.",
+      "h1": "Contact NSquare Architecture & Interiors",
+      "intro": "Start with a clear conversation. Call +91 81210 96222, email nsquare@nsqa.in, or visit us at Workflo Hitex Bizness Square, 4th Floor, Hyderabad, Telangana 500081.",
+      "breadcrumb": "Contact"
+    }
+  }
+}

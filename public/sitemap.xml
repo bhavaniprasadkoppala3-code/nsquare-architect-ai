@@ -1,8 +1,120 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://nsquarevisualstudio.com/</loc><priority>1.0</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://nsquarevisualstudio.com/portfolio</loc><priority>0.9</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://nsquarevisualstudio.com/process</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://nsquarevisualstudio.com/about</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://nsquarevisualstudio.com/contact</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://nsquarevisualstudio.com/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/og/nsquare-collage-og.jpg</image:loc><image:caption>Interior design projects by NSquare Architecture &amp; Interiors, Hyderabad</image:caption></image:image>
+  </url>
+  <url>
+    <loc>https://nsquarevisualstudio.com/portfolio</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/ace-casa-blanca-gandipet/01.webp</image:loc><image:caption>Living room with a marble TV wall and timber console</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/ace-casa-blanca-gandipet/02.webp</image:loc><image:caption>Living room with a teal sofa and slatted timber wall</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/ace-casa-blanca-gandipet/03.webp</image:loc><image:caption>Entrance foyer with a garden view and a timber-slat ceiling</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/ace-casa-blanca-gandipet/04.webp</image:loc><image:caption>Dining area with a garden niche and round-backed chairs</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/ace-casa-blanca-gandipet/05.webp</image:loc><image:caption>Foyer console with a round mirror and wall lights</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/ace-casa-blanca-gandipet/06.webp</image:loc><image:caption>Console with a round mirror beside sliding glass doors</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/aparna-one-manikonda/01.webp</image:loc><image:caption>Living room with fluted wall panels and a lit ceiling</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/aparna-one-manikonda/02.webp</image:loc><image:caption>Living room with a green sofa and a glass partition</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/aparna-one-manikonda/03.webp</image:loc><image:caption>Living room with a glass partition and decorative plates</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/aparna-one-manikonda/04.webp</image:loc><image:caption>Open-plan living and dining under a coffered, lit ceiling</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/aparna-one-manikonda/05.webp</image:loc><image:caption>Living room with a TV wall and armchairs</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/aparna-one-manikonda/06.webp</image:loc><image:caption>Dining table with a rounded console and circular mirror</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/prestige-high-fields/01.webp</image:loc><image:caption>Living room with a marble TV wall and brass-framed shelving</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/prestige-high-fields/02.webp</image:loc><image:caption>Long view through the living room to the dining area</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/prestige-high-fields/03.webp</image:loc><image:caption>Kitchen and dining with an oval mirror feature</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/prestige-high-fields/04.webp</image:loc><image:caption>Foyer with wall shelves and blue curtains</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/prestige-high-fields/05.webp</image:loc><image:caption>Corridor with shelving and the dining area beyond</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/prestige-high-fields/06.webp</image:loc><image:caption>Galley kitchen with glass-fronted cabinets and a steel fridge</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/eden-vistas-villa/01.webp</image:loc><image:caption>Living room with a green living wall and blue sectional sofa</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/eden-vistas-villa/02.webp</image:loc><image:caption>TV wall with wall panelling and warm wall lights</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/eden-vistas-villa/03.webp</image:loc><image:caption>Living and dining space with a timber jaali divider</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/eden-vistas-villa/04.webp</image:loc><image:caption>Dining area with the staircase beyond</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/eden-vistas-villa/05.webp</image:loc><image:caption>Staircase foyer with a sculptural basin and mirror</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/eden-vistas-villa/06.webp</image:loc><image:caption>Kitchen with teal tile splashback and built-in ovens</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-solitaire-residence/01.webp</image:loc><image:caption>Living room with green bouclé seating and a marble TV wall</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-solitaire-residence/02.webp</image:loc><image:caption>Living room with a sculpted blue wave feature wall</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-solitaire-residence/03.webp</image:loc><image:caption>Kitchen with a breakfast island and blue tile splashback</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-solitaire-residence/04.webp</image:loc><image:caption>Bedroom with layered white wall panelling and a navy accent</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-solitaire-residence/05.webp</image:loc><image:caption>Bedroom with a terracotta wall and a quilted headboard</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-solitaire-residence/06.webp</image:loc><image:caption>Study nook with a window seat and timber-slat panelling</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/patancheru-villa/01.webp</image:loc><image:caption>Living room with a grey sofa and a lit TV wall</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/patancheru-villa/02.webp</image:loc><image:caption>Feature staircase with panelled walls and console</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/patancheru-villa/03.webp</image:loc><image:caption>Living room with a mirrored partition and wall lights</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/patancheru-villa/04.webp</image:loc><image:caption>Kitchen with a glass-fronted display unit</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/patancheru-villa/05.webp</image:loc><image:caption>Kitchen with a marble backsplash and a window over the sink</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/patancheru-villa/06.webp</image:loc><image:caption>Pooja alcove with a Ganesh idol and a lotus ceiling</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/honar-vivantis/01.webp</image:loc><image:caption>Living room with a sage-green TV unit and a round mirror</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/honar-vivantis/02.webp</image:loc><image:caption>Living room seating with dark upholstered pieces</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/honar-vivantis/03.webp</image:loc><image:caption>Kitchen with glass-fronted cabinets and blue tile splashback</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/honar-vivantis/04.webp</image:loc><image:caption>L-shaped kitchen with a window over the counter</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/honar-vivantis/05.webp</image:loc><image:caption>Bedroom with curtains, a timber panel and a long view</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/honar-vivantis/06.webp</image:loc><image:caption>Bedroom with a study desk and full-height wardrobes</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/prestige-estates-villa-hyderabad/01.webp</image:loc><image:caption>Open-plan living and dining with globe pendant lights</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/prestige-estates-villa-hyderabad/02.webp</image:loc><image:caption>Living room with a sputnik chandelier and a timber-slat divider</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/prestige-estates-villa-hyderabad/03.webp</image:loc><image:caption>Master bedroom with a timber canopy bed</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/prestige-estates-villa-hyderabad/04.webp</image:loc><image:caption>Bedroom with a canopy bed and framed photographs</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/prestige-estates-villa-hyderabad/05.webp</image:loc><image:caption>Children's room with two house-frame beds</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/prestige-estates-villa-hyderabad/06.webp</image:loc><image:caption>Bathroom with pink walls, pedestal basins and marble</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/3-bhk-interior-manikonda/01.webp</image:loc><image:caption>Living room with a floral glass divider and a fluted TV wall</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/3-bhk-interior-manikonda/02.webp</image:loc><image:caption>Living room with a floral divider and dining beyond</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/3-bhk-interior-manikonda/03.webp</image:loc><image:caption>White kitchen with a slatted timber divider</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/3-bhk-interior-manikonda/04.webp</image:loc><image:caption>Kitchen and dining beneath a slatted timber feature</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/3-bhk-interior-manikonda/05.webp</image:loc><image:caption>Living room, kitchen and dining in one view</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/3-bhk-interior-manikonda/06.webp</image:loc><image:caption>White kitchen with glass cabinets and blue tile splashback</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/creator-s-culinary-studio/01.webp</image:loc><image:caption>Entrance passage with a TV unit and a wash basin</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/creator-s-culinary-studio/02.webp</image:loc><image:caption>Living room with a ribbed dark sofa and a chunky rug</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/creator-s-culinary-studio/03.webp</image:loc><image:caption>Living and dining with a green kitchen behind</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/creator-s-culinary-studio/04.webp</image:loc><image:caption>Sage-green L-shaped kitchen with glass-fronted cabinets</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/creator-s-culinary-studio/05.webp</image:loc><image:caption>Kitchen and dining seen across a breakfast counter</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/creator-s-culinary-studio/06.webp</image:loc><image:caption>Sage-green kitchen with a sink and a window</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-pranav/01.webp</image:loc><image:caption>Living room with a lotus mural and a curved TV unit</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-pranav/02.webp</image:loc><image:caption>Living and dining with a green feature wall and sage curtains</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-pranav/03.webp</image:loc><image:caption>Kitchen with a marble backsplash and a large window</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-pranav/04.webp</image:loc><image:caption>Bedroom with a window seat, shelving and warm lighting</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-pranav/05.webp</image:loc><image:caption>Bedroom with a navy bed and a sliding wardrobe</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/ashriya-park-view-bengaluru/01.webp</image:loc><image:caption>Living room with a green sofa and a mural wall</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/ashriya-park-view-bengaluru/02.webp</image:loc><image:caption>Living room with a hanging glass partition and shelves</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/ashriya-park-view-bengaluru/03.webp</image:loc><image:caption>Living room with a green sofa and a TV unit</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/ashriya-park-view-bengaluru/04.webp</image:loc><image:caption>Living and dining with a glass partition and floral curtains</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/ashriya-park-view-bengaluru/05.webp</image:loc><image:caption>Entrance passage with a mural and wall lights</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/ashriya-park-view-bengaluru/06.webp</image:loc><image:caption>Dining area with a glass table and a display wall</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-constructions-3-bhk/01.webp</image:loc><image:caption>Living room with a marble TV wall and fluted panels</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-constructions-3-bhk/02.webp</image:loc><image:caption>Living room with a lit TV wall and window blinds</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-constructions-3-bhk/03.webp</image:loc><image:caption>Living room with a wall inscription and a teal accent chair</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-constructions-3-bhk/04.webp</image:loc><image:caption>Bathroom vanity with a floral mural and an oval mirror</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-constructions-3-bhk/05.webp</image:loc><image:caption>Pooja alcove framed by a timber door and a botanical mural</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/praneeth-constructions-3-bhk/06.webp</image:loc><image:caption>Pooja hall with a temple and brass lotus details</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/asbl-hyderabad/01.webp</image:loc><image:caption>Living room with a Statuario marble media wall and walnut panelling</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/asbl-hyderabad/02.webp</image:loc><image:caption>Living room with an organic illuminated mirror and branch bubble chandelier</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/asbl-hyderabad/03.webp</image:loc><image:caption>Lounge with a grey sectional, fluted glass screen and brass sconces</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/asbl-hyderabad/04.webp</image:loc><image:caption>Living area with boiserie wall mouldings and gilded flying birds art</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/asbl-hyderabad/05.webp</image:loc><image:caption>Lounge seating with an armchair, glass coffee table and boiserie panelling</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/projects/asbl-hyderabad/06.webp</image:loc><image:caption>Living and dining divider with a fluted glass partition and smoked glass beads</image:caption></image:image>
+  </url>
+  <url>
+    <loc>https://nsquarevisualstudio.com/process</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nsquarevisualstudio.com/about</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/about/hero.webp</image:loc><image:caption>NSquare Architecture &amp; Interiors, Hyderabad</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/about/nikhila-gupta.webp</image:loc><image:caption>Nikhila Gupta, Principal Architect &amp; Interior Designer</image:caption></image:image>
+    <image:image><image:loc>https://nsquarevisualstudio.com/images/about/naga-nandan.webp</image:loc><image:caption>S.S. Naga Nandan, Managing Partner</image:caption></image:image>
+  </url>
+  <url>
+    <loc>https://nsquarevisualstudio.com/contact</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

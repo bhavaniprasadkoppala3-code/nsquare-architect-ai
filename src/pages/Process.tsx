@@ -70,12 +70,12 @@ function ScrollRevealDiv({ children, className, delay = 0 }: { children: React.R
 export default function ProcessPage() {
   return (
     <main className="pt-24 pb-16">
-      <PageSEO title="Process — NSquare Architecture & Interiors" description="From first measurements to final handover: NSquare's six-stage residential interior process with a disclosed 15% professional fee and direct supplier and labour payments." />
+      <PageSEO route="/process" />
       {/* Hero */}
       <section className="py-20 md:py-28 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/5" />
         <div className="container mx-auto px-4 text-center relative z-10">
-          <SectionHeader eyebrow="Our Process" title="From first measurements to final handover" subtitle="The objective is simple: make every requirement clear to the client and every instruction clear to the vendor." />
+          <SectionHeader as="h1" eyebrow="Our Process" title="From first measurements to final handover" subtitle="The objective is simple: make every requirement clear to the client and every instruction clear to the vendor." />
         </div>
       </section>
 

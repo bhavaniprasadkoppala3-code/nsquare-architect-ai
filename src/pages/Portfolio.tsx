@@ -42,9 +42,9 @@ export default function PortfolioPage() {
 
   return (
     <main className="pt-24 pb-16">
-      <PageSEO title="Portfolio — Residential Interior Projects, Hyderabad | NSquare" description="Explore NSquare's executed residential interior projects across Hyderabad and Bengaluru — apartments, villas and studios designed and delivered with complete transparency." />
+      <PageSEO route="/portfolio" />
       <div className="container mx-auto px-4">
-        <SectionHeader eyebrow="Our Work" title="Spaces We've Built" subtitle="An honest studio portfolio of executed homes across Telangana, Andhra Pradesh & Karnataka." />
+        <SectionHeader as="h1" eyebrow="Our Work" title="Spaces We've Built" subtitle="An honest studio portfolio of executed homes across Telangana, Andhra Pradesh & Karnataka." />
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12 max-w-3xl mx-auto">
@@ -113,7 +113,7 @@ export default function PortfolioPage() {
                 {selectedProject.images.map((im, i) => (
                   <button key={im.src} onClick={() => setPhoto(i)} aria-label={`Show photo ${i + 1}`}
                     className={`shrink-0 w-20 h-14 rounded overflow-hidden border transition-all ${i === photo ? 'border-primary' : 'border-transparent opacity-60 hover:opacity-100'}`}>
-                    <img src={im.src} alt="" loading="lazy" className="w-full h-full object-cover" />
+                    <img src={im.src} alt={im.caption} loading="lazy" className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>

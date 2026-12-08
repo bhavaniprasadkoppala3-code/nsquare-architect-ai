@@ -66,11 +66,11 @@ export default function HomePage() {
 
   return (
     <main>
-      <PageSEO title="Residential Interior Design & Execution, Hyderabad — NSquare" description="NSquare Architecture & Interiors — residential interior consultation and execution management. Head office in Hyderabad, serving Telangana, Andhra Pradesh & Karnataka." />
+      <PageSEO route="/" />
       {/* HERO */}
       <section ref={heroRef} className="relative h-screen overflow-hidden flex items-center justify-center">
         <motion.div style={{ y: heroY }} className="absolute inset-0">
-          <img src={heroImg} alt="Luxury residential interior" className="w-full h-full object-cover" width={1920} height={1080} />
+          <img src={heroImg} alt="Luxury residential interior designed by NSquare Architecture &amp; Interiors, Hyderabad" className="w-full h-full object-cover" width={1920} height={1080} />
           <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/50 to-background" />
           {/* Soft dark glow behind the copy for legibility */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,hsl(0_0%_5.1%/0.75)_0%,hsl(0_0%_5.1%/0.35)_60%,transparent_100%)]" />
@@ -79,8 +79,7 @@ export default function HomePage() {
           <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-background/40 backdrop-blur-sm px-4 py-1.5 text-[10px] sm:text-[11px] md:text-xs tracking-[0.18em] sm:tracking-[0.25em] uppercase text-primary font-body font-medium whitespace-nowrap">
               <MapPin size={12} className="shrink-0" />
-              <span className="sm:hidden">Hyderabad · Telangana · AP · Karnataka</span>
-              <span className="hidden sm:inline">{site.regions.join(' · ')}</span>
+              <span>Architecture &amp; Interiors · Hyderabad</span>
             </span>
           </motion.div>
           <motion.h1

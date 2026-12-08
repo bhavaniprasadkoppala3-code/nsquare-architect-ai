@@ -37,9 +37,9 @@ export default function ContactPage() {
 
   return (
     <main className="pt-24 pb-16">
-      <PageSEO title="Contact — NSquare Architecture & Interiors" description="Start with a clear conversation. Contact NSquare Architecture & Interiors, Hyderabad — serving Telangana, Andhra Pradesh and Karnataka." />
+      <PageSEO route="/contact" />
       <div className="container mx-auto px-4">
-        <SectionHeader eyebrow="Get in Touch" title="Start with a clear conversation" subtitle="Tell us what you're planning. We'll help you understand the design, documentation and execution support your home needs." />
+        <SectionHeader as="h1" eyebrow="Get in Touch" title="Start with a clear conversation" subtitle="Tell us what you're planning. We'll help you understand the design, documentation and execution support your home needs." />
 
         <div className="grid lg:grid-cols-2 gap-12 max-w-5xl mx-auto">
           {/* Form */}

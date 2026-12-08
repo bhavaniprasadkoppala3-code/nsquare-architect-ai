@@ -46,13 +46,13 @@ function ScrollRevealDiv({ children, className, delay = 0 }: { children: React.R
 export default function AboutPage() {
   return (
     <main className="pt-24 pb-16">
-      <PageSEO title="About — NSquare Architecture & Interiors" description="NSquare's consultation model was developed from 10+ years of practical work across site measurement, design development, furniture production, installation, quality inspection and handover." />
+      <PageSEO route="/about" />
       {/* Story Hero */}
       <section className="py-20 md:py-28 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/5" />
         <div className="container mx-auto px-4 relative z-10 grid lg:grid-cols-2 gap-12 items-center">
           <div>
-            <SectionHeader align="left" eyebrow="10+ years of practical industry experience" title="Experience creates clarity" />
+            <SectionHeader as="h1" align="left" eyebrow="10+ years of practical industry experience" title="Experience creates clarity" />
             <div className="space-y-4 text-muted-foreground font-body leading-relaxed -mt-4">
               <p>NSquare's consultation model was not just an idea. It was developed from more than 10+ years of practical work across site measurement, design development, furniture production, installation, quality inspection and final handover.</p>
               <p>That practical understanding shaped a process where design, documentation, costing, procurement and execution work as one transparent system — so you stay informed and in control.</p>
