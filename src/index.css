@@ -86,3 +86,20 @@
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(43 50% 54.1%);
 }
+
+/* Home hero: slow camera drift, slide progress fill, sound-on equaliser bars */
+@keyframes hero-drift {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.08) translate3d(-1%, -1%, 0); }
+}
+@keyframes hero-fill {
+  from { height: 0%; }
+  to { height: 100%; }
+}
+@keyframes sound-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="hero-drift"], [class*="sound-bar"] { animation: none !important; }
+}

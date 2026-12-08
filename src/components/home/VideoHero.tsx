@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useScroll, useTransform, useReducedMotion, type MotionValue } from 'framer-motion';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, MapPin, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import heroImg from '@/assets/hero-home.jpg';
+import { heroAudio, getSoundPref, setSoundPref } from '@/lib/heroAudio';
 
 /**
- * Pinned, scroll-driven home hero: an NSquare walkthrough video plays behind
- * while short chapters about the studio fade in and out as the visitor scrolls.
+ * Home hero: an NSquare walkthrough video plays behind an auto-advancing story
+ * about the studio, with optional generated background music and transition sounds.
  */
 
 const VIDEOS = {
@@ -35,69 +36,49 @@ const chapters = [
     eyebrow: 'Execution & handover',
     title: 'Your home, crafted into spaces.',
     body: 'We coordinate vendors, inspect quality on site and monitor progress through to handover — with clarity on both sides.',
-    cta: true,
   },
 ];
 
 const TOTAL = chapters.length + 1; // intro + chapters
-
-const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-
-/** Visibility (0–1) of chapter `index` at scroll progress `p`. */
-function chapterVisibility(p: number, index: number) {
-  const seg = 1 / TOTAL;
-  const start = index * seg;
-  const end = start + seg;
-  const fade = seg * 0.28;
-  const fadeIn = index === 0 ? 1 : clamp01((p - start) / fade);
-  const fadeOut = index === TOTAL - 1 ? 1 : clamp01((end - p) / fade);
-  return Math.min(fadeIn, fadeOut);
-}
-
-// Function transforms (not keyframe arrays) so values are computed in JS and
-// stay clamped — keyframe arrays get handed to the browser's scroll timeline.
-function useChapterStyle(progress: MotionValue<number>, index: number) {
-  const seg = 1 / TOTAL;
-  const mid = index * seg + seg / 2;
-  const opacity = useTransform(progress, (p) => chapterVisibility(p, index));
-  const y = useTransform(progress, (p) => {
-    if (index === 0 && p < mid) return 0;
-    if (index === TOTAL - 1 && p > mid) return 0;
-    return Math.max(-60, Math.min(60, ((mid - p) / seg) * 100));
-  });
-  const pointerEvents = useTransform(progress, (p) => (chapterVisibility(p, index) > 0.5 ? 'auto' : 'none'));
-  return { opacity, y, pointerEvents };
-}
-
-function Chapter({ progress, index, children }: { progress: MotionValue<number>; index: number; children: React.ReactNode }) {
-  const style = useChapterStyle(progress, index);
-  return (
-    <motion.div style={style} className="absolute inset-0 flex items-center justify-center px-8 sm:px-12">
-      <div className="text-center max-w-4xl">{children}</div>
-    </motion.div>
-  );
-}
-
-function ProgressDot({ progress, index }: { progress: MotionValue<number>; index: number }) {
-  const seg = 1 / TOTAL;
-  const isActive = (p: number) => p >= index * seg - 0.001 && (p < (index + 1) * seg || index === TOTAL - 1);
-  const height = useTransform(progress, (p) => (isActive(p) ? 28 : 8));
-  const opacity = useTransform(progress, (p) => (isActive(p) ? 1 : 0.35));
-  return <motion.span style={{ height, opacity }} className="block w-[3px] rounded-full bg-primary" />;
-}
+const SLIDE_MS = [8000, 6500, 6500, 6500, 7000];
+const LABELS = ['Welcome', ...chapters.map((c) => c.eyebrow)];
 
 const textShadow = '[text-shadow:0_2px_24px_hsl(0_0%_0%/0.6)]';
 
+const slideMotion = {
+  initial: { opacity: 0, y: 40, filter: 'blur(8px)' },
+  animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
+  exit: { opacity: 0, y: -40, filter: 'blur(8px)' },
+  transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
+};
+
+function CtaButtons({ secondary }: { secondary: { to: string; label: string } }) {
+  return (
+    <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+      <Link to="/contact">
+        <Button variant="gold" size="lg" className="text-base px-8">
+          Book Free Consultation <ArrowRight size={18} />
+        </Button>
+      </Link>
+      <Link to={secondary.to}>
+        <Button variant="goldOutline" size="lg" className="text-base px-8">
+          {secondary.label}
+        </Button>
+      </Link>
+    </div>
+  );
+}
+
 export default function VideoHero() {
-  const trackRef = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const reduceMotion = useReducedMotion();
   const [variant, setVariant] = useState<'wide' | 'tall' | null>(null);
   const [playing, setPlaying] = useState(false);
-
-  const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start start', 'end end'] });
-  const videoScale = useTransform(scrollYProgress, (p) => 1 + clamp01(p) * 0.12);
-  const cueOpacity = useTransform(scrollYProgress, (p) => 1 - clamp01(p / 0.06));
+  const [active, setActive] = useState(0);
+  const [inView, setInView] = useState(true);
+  const [soundOn, setSoundOn] = useState(false);
+  const firstRender = useRef(true);
 
   // Pick the clip that fits the screen shape; skip video for reduced motion or data saver.
   useEffect(() => {
@@ -125,143 +106,203 @@ export default function VideoHero() {
     });
   }, [variant]);
 
+  // Track whether the hero is on screen (pauses the story and fades the music).
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.intersectionRatio > 0.35), { threshold: [0, 0.35, 1] });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Auto-advance the story.
+  const running = !reduceMotion && inView;
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setTimeout(() => setActive((a) => (a + 1) % TOTAL), SLIDE_MS[active]);
+    return () => window.clearTimeout(id);
+  }, [active, running]);
+
+  // Transition sound on every slide change (not on first paint).
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    heroAudio.transition();
+  }, [active]);
+
+  // Music follows the sound toggle and the hero's visibility.
+  useEffect(() => {
+    if (soundOn && inView) heroAudio.start().catch(() => setSoundOn(false));
+    else heroAudio.stop();
+  }, [soundOn, inView]);
+
+  useEffect(() => () => heroAudio.stop(), []);
+
+  // Returning visitors who turned sound on: resume it on their first interaction.
+  useEffect(() => {
+    if (!getSoundPref()) return;
+    const resume = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.("[data-sound-toggle]")) return;
+      setSoundOn(true);
+      window.removeEventListener("pointerdown", resume);
+      window.removeEventListener("keydown", resume);
+    };
+    window.addEventListener("pointerdown", resume);
+    window.addEventListener("keydown", resume);
+    return () => {
+      window.removeEventListener('pointerdown', resume);
+      window.removeEventListener('keydown', resume);
+    };
+  }, []);
+
+  const toggleSound = useCallback(() => {
+    setSoundOn((on) => {
+      setSoundPref(!on);
+      return !on;
+    });
+  }, []);
+
+  const goTo = (i: number) => setActive(i);
+
   return (
-    <section ref={trackRef} aria-label="NSquare walkthrough" className="relative h-[400vh]">
-      <div className="sticky top-0 h-screen overflow-hidden">
-        {/* Background: still image first, walkthrough video fades in over it */}
-        <motion.div style={{ scale: reduceMotion ? 1 : videoScale }} className="absolute inset-0 origin-center">
-          <img
-            src={heroImg}
-            alt="Luxury residential interior designed by NSquare Architecture &amp; Interiors, Hyderabad"
-            className="absolute inset-0 w-full h-full object-cover"
-            width={1920}
-            height={1080}
-          />
-          {variant && (
-            <video
-              ref={videoRef}
-              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${playing ? 'opacity-100' : 'opacity-0'}`}
-              poster={VIDEOS[variant].poster}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              aria-hidden="true"
-              onPlaying={() => setPlaying(true)}
-            >
-              <source src={VIDEOS[variant].src} type="video/mp4" />
-            </video>
+    <section
+      ref={sectionRef}
+      aria-label="NSquare walkthrough"
+      aria-roledescription="carousel"
+      className="relative h-screen overflow-hidden"
+    >
+      {/* Background: still image first, walkthrough video fades in over it */}
+      <div className={`absolute inset-0 ${reduceMotion ? '' : 'animate-[hero-drift_24s_ease-in-out_infinite_alternate]'}`}>
+        <img
+          src={heroImg}
+          alt="Luxury residential interior designed by NSquare Architecture &amp; Interiors, Hyderabad"
+          className="absolute inset-0 w-full h-full object-cover"
+          width={1920}
+          height={1080}
+        />
+        {variant && (
+          <video
+            ref={videoRef}
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${playing ? 'opacity-100' : 'opacity-0'}`}
+            poster={VIDEOS[variant].poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            onPlaying={() => setPlaying(true)}
+          >
+            <source src={VIDEOS[variant].src} type="video/mp4" />
+          </video>
+        )}
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/45 to-background/90" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,hsl(0_0%_5.1%/0.75)_0%,hsl(0_0%_5.1%/0.35)_60%,transparent_100%)]" />
+
+      {/* Story */}
+      <div className="absolute inset-0 flex items-center justify-center px-8 sm:px-12" aria-live={running ? 'off' : 'polite'}>
+        <AnimatePresence mode="wait">
+          {active === 0 ? (
+            <motion.div key="intro" {...slideMotion} className="text-center max-w-4xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-background/40 backdrop-blur-sm px-4 py-1.5 text-[10px] sm:text-[11px] md:text-xs tracking-[0.18em] sm:tracking-[0.25em] uppercase text-primary font-body font-medium whitespace-nowrap">
+                <MapPin size={12} className="shrink-0" />
+                <span>Architecture &amp; Interiors · Hyderabad</span>
+              </span>
+              <h1 className={`mt-8 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-semibold text-foreground leading-[1.08] tracking-tight ${textShadow}`}>
+                A Reflection of you,
+                <br />
+                <span className="italic text-primary">crafted into spaces.</span>
+              </h1>
+              <div className="gold-divider max-w-24 mx-auto mt-8" />
+              <p className="mt-8 text-base md:text-lg leading-relaxed text-foreground/90 font-body font-light max-w-xl mx-auto [text-shadow:0_1px_12px_hsl(0_0%_0%/0.7)]">
+                Changing your home style to something new is always an exciting adventure. After all, every aspect of your home is a reflection of you.
+                <span className="block mt-3 font-display italic text-xl md:text-2xl text-primary/95">
+                  Every corner tells your story. Let's design your next chapter.
+                </span>
+              </p>
+              <CtaButtons secondary={{ to: '/portfolio', label: 'See Our Work' }} />
+            </motion.div>
+          ) : (
+            <motion.div key={active} {...slideMotion} className="text-center max-w-4xl">
+              <p className="section-eyebrow mb-5">{chapters[active - 1].eyebrow}</p>
+              <h2 className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-semibold text-foreground leading-[1.08] tracking-tight ${textShadow}`}>
+                {chapters[active - 1].title}
+              </h2>
+              <div className="gold-divider max-w-24 mx-auto mt-8" />
+              <p className="mt-8 text-base md:text-xl leading-relaxed text-foreground/90 font-body font-light max-w-2xl mx-auto [text-shadow:0_1px_12px_hsl(0_0%_0%/0.7)]">
+                {chapters[active - 1].body}
+              </p>
+              {active === TOTAL - 1 && <CtaButtons secondary={{ to: '/process', label: 'How We Work' }} />}
+            </motion.div>
           )}
-        </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/45 to-background/90" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,hsl(0_0%_5.1%/0.75)_0%,hsl(0_0%_5.1%/0.35)_60%,transparent_100%)]" />
+        </AnimatePresence>
+      </div>
 
-        {/* Intro */}
-        <Chapter progress={scrollYProgress} index={0}>
-          <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-background/40 backdrop-blur-sm px-4 py-1.5 text-[10px] sm:text-[11px] md:text-xs tracking-[0.18em] sm:tracking-[0.25em] uppercase text-primary font-body font-medium whitespace-nowrap">
-              <MapPin size={12} className="shrink-0" />
-              <span>Architecture &amp; Interiors · Hyderabad</span>
+      {/* Slide progress: click to jump; the active bar fills while it plays */}
+      <div className="absolute right-2.5 md:right-8 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2.5">
+        {Array.from({ length: TOTAL }, (_, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => goTo(i)}
+            aria-label={`Show slide ${i + 1}: ${LABELS[i]}`}
+            aria-current={i === active}
+            className="group relative flex w-4 justify-center py-1"
+          >
+            <span
+              className={`relative block w-[3px] overflow-hidden rounded-full bg-primary/30 transition-[height] duration-500 ${i === active ? 'h-10' : 'h-2.5 group-hover:h-4'}`}
+            >
+              {i === active && (
+                <span
+                  key={`${active}-${running}`}
+                  className="absolute inset-x-0 top-0 block bg-primary"
+                  style={
+                    running
+                      ? { height: '0%', animation: `hero-fill ${SLIDE_MS[i]}ms linear forwards` }
+                      : { height: '100%' }
+                  }
+                />
+              )}
             </span>
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className={`mt-8 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-semibold text-foreground leading-[1.08] tracking-tight ${textShadow}`}
-          >
-            A Reflection of you,
-            <br />
-            <span className="italic text-primary">crafted into spaces.</span>
-          </motion.h1>
-          <motion.div
-            initial={{ opacity: 0, scaleX: 0 }}
-            animate={{ opacity: 1, scaleX: 1 }}
-            transition={{ duration: 0.8, delay: 0.35 }}
-            className="gold-divider max-w-24 mx-auto mt-8"
-          />
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="mt-8 text-base md:text-lg leading-relaxed text-foreground/90 font-body font-light max-w-xl mx-auto [text-shadow:0_1px_12px_hsl(0_0%_0%/0.7)]"
-          >
-            Changing your home style to something new is always an exciting adventure. After all, every aspect of your home is a reflection of you.
-            <span className="block mt-3 font-display italic text-xl md:text-2xl text-primary/95">
-              Every corner tells your story. Let's design your next chapter.
-            </span>
-          </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-            className="mt-10 flex flex-col sm:flex-row gap-4 justify-center"
-          >
-            <Link to="/contact">
-              <Button variant="gold" size="lg" className="text-base px-8">
-                Book Free Consultation <ArrowRight size={18} />
-              </Button>
-            </Link>
-            <Link to="/portfolio">
-              <Button variant="goldOutline" size="lg" className="text-base px-8">
-                See Our Work
-              </Button>
-            </Link>
-          </motion.div>
-        </Chapter>
-
-        {/* Story chapters */}
-        {chapters.map((c, i) => (
-          <Chapter key={c.title} progress={scrollYProgress} index={i + 1}>
-            <p className="section-eyebrow mb-5">{c.eyebrow}</p>
-            <h2 className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-semibold text-foreground leading-[1.08] tracking-tight ${textShadow}`}>
-              {c.title}
-            </h2>
-            <div className="gold-divider max-w-24 mx-auto mt-8" />
-            <p className="mt-8 text-base md:text-xl leading-relaxed text-foreground/90 font-body font-light max-w-2xl mx-auto [text-shadow:0_1px_12px_hsl(0_0%_0%/0.7)]">
-              {c.body}
-            </p>
-            {c.cta && (
-              <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
-                <Link to="/contact">
-                  <Button variant="gold" size="lg" className="text-base px-8">
-                    Book Free Consultation <ArrowRight size={18} />
-                  </Button>
-                </Link>
-                <Link to="/process">
-                  <Button variant="goldOutline" size="lg" className="text-base px-8">
-                    How We Work
-                  </Button>
-                </Link>
-              </div>
-            )}
-          </Chapter>
+          </button>
         ))}
+      </div>
 
-        {/* Chapter progress */}
-        <div className="absolute right-2.5 md:right-8 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2" aria-hidden="true">
-          {Array.from({ length: TOTAL }, (_, i) => (
-            <ProgressDot key={i} progress={scrollYProgress} index={i} />
-          ))}
-        </div>
+      {/* Sound toggle */}
+      <button
+        type="button"
+        data-sound-toggle
+        onClick={toggleSound}
+        aria-pressed={soundOn}
+        aria-label={soundOn ? 'Turn background music off' : 'Turn background music on'}
+        className="absolute bottom-6 left-4 md:bottom-8 md:left-8 z-10 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-background/50 backdrop-blur-sm px-4 py-2 text-[11px] tracking-[0.2em] uppercase text-primary font-body hover:bg-background/70 transition-colors"
+      >
+        {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
+        <span>{soundOn ? 'Sound on' : 'Sound off'}</span>
+        {soundOn && (
+          <span className="flex items-end gap-[2px] h-3" aria-hidden="true">
+            {[0, 1, 2].map((b) => (
+              <span
+                key={b}
+                className="w-[2px] bg-primary rounded-full animate-[sound-bar_1s_ease-in-out_infinite]"
+                style={{ animationDelay: `${b * 0.18}s`, height: '100%' }}
+              />
+            ))}
+          </span>
+        )}
+      </button>
 
-        {/* Scroll cue */}
+      {/* Scroll cue */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2">
+        <span className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground font-body">Scroll</span>
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2"
-        >
-          <motion.div style={{ opacity: cueOpacity }} className="flex flex-col items-center gap-2">
-            <span className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground font-body">Scroll to explore</span>
-            <motion.div
-              animate={{ y: [0, 8, 0] }}
-              transition={{ repeat: Infinity, duration: 2 }}
-              className="w-px h-8 bg-gradient-to-b from-primary to-transparent"
-            />
-          </motion.div>
-        </motion.div>
+          animate={{ y: [0, 8, 0] }}
+          transition={{ repeat: Infinity, duration: 2 }}
+          className="w-px h-8 bg-gradient-to-b from-primary to-transparent"
+        />
       </div>
     </section>
   );
