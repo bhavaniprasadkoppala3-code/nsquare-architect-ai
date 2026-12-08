@@ -132,3 +132,37 @@
 @media (prefers-reduced-motion: reduce) {
   .text-gold-shimmer { animation: none; background-position: 50% 0; }
 }
+
+/* Full-screen project viewer (Work page) */
+@keyframes viewer-fill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+.viewer-fill { width: 0%; animation-name: viewer-fill; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes viewer-kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
+}
+.viewer-photo { object-fit: contain; animation-name: viewer-kenburns; animation-timing-function: ease-out; animation-fill-mode: forwards; }
+.viewer-text {
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 28px), transparent 100%);
+}
+.viewer-text::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .viewer-photo { animation: none !important; }
+}
+/* Portrait phones: photos fill the screen and pan slowly across the room */
+@keyframes viewer-pan {
+  from { object-position: 12% 50%; transform: scale(1.02); }
+  to { object-position: 88% 50%; transform: scale(1.08); }
+}
+@keyframes viewer-pan-rev {
+  from { object-position: 88% 50%; transform: scale(1.02); }
+  to { object-position: 12% 50%; transform: scale(1.08); }
+}
+@media (max-aspect-ratio: 4/5) {
+  .viewer-photo { object-fit: cover; animation-name: viewer-pan; animation-timing-function: ease-in-out; }
+  .viewer-photo.viewer-pan-rev { animation-name: viewer-pan-rev; }
+}
