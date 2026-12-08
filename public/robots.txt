@@ -17,4 +17,4 @@ Disallow: /renderer/
 Disallow: /node_modules/
 Disallow: /.env
 
-Sitemap: https://nsqa.in/sitemap.xml
+Sitemap: https://nsquarevisualstudio.com/sitemap.xml
